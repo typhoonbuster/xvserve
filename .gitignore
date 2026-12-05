@@ -1,6 +1,7 @@
 # build outputs
 /bin/
 /dist/
+/xvserve
 /xvserver
 
 # development helpers, kept out of the repository

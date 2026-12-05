@@ -314,7 +314,7 @@ func startAdmin(cfg *ServerConfig, st *store.Store, halls admin.Live, errc chan<
 	}
 	log.Printf("Admin page (xvserv-admin): %s://%s/ (%s)", scheme, net.JoinHostPort(host, strconv.Itoa(cfg.AdminPort)), reach)
 	if pw != "" {
-		log.Printf("Admin password (shown once; \"xvserver admin-password\" makes a new one): %s", pw)
+		log.Printf("Admin password (shown once; \"xvserve admin-password\" makes a new one): %s", pw)
 	}
 	return nil
 }

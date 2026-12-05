@@ -1,4 +1,4 @@
-# xvserver
+# xvserve
 
 A server that brings back the **online Hall (multiplayer lobby)** of the PC
 version of Dragon Ball Xenoverse (Steam, version 1.08) after the shutdown of
@@ -18,7 +18,7 @@ the official servers.
   is modified.** xvredirect, a small DLL placed in the game folder, sends the
   game to your server. It is built with the server and handed to the players
   apart: the server itself never touches the game.
-- **Server side**, `xvserver serve` implements the HTTPS API used to log in
+- **Server side**, `xvserve serve` implements the HTTPS API used to log in
   and the two TCP servers of the online Hall (positions, avatars, chat,
   parties, battle matchmaking).
 - Quests and battles themselves are peer-to-peer through Steam lobbies: the
@@ -95,7 +95,7 @@ work with or without this server.
 
 Each [release](../../releases) holds the server and xvredirect, built:
 
-- `xvserver-linux-amd64.tar.gz`, `xvserver-windows-amd64.zip`: the server
+- `xvserve-linux-amd64.tar.gz`, `xvserve-windows-amd64.zip`: the server
   and its launcher;
 - `xvredirect.zip`: xvredirect for the players, `dinput8.dll` and its
   settings `xvredirect.ini`, set to a server on `127.0.0.1`: write the
@@ -116,12 +116,12 @@ This writes to `dist/`:
   `https_port`).
 
 It needs Go, and clang, lld and llvm-dlltool for the DLL (no Windows SDK).
-The server alone: `go build -o xvserver ./cmd/xvserver`.
+The server alone: `go build -o xvserve ./cmd/xvserver`.
 
 ### 2. Run the server
 
 ```bash
-./xvserver serve
+./xvserve serve
 ```
 
 On first start `xvserver.json` (configuration), a self-signed certificate
@@ -189,7 +189,7 @@ machine:
 
 ```yaml
 services:
-  xvserver:
+  xvserve:
     image: ghcr.io/typhoonbuster/xvserve:latest
     restart: unless-stopped
     ports:
@@ -211,10 +211,10 @@ Docker then keeps the server running, and starts it again with the machine.
 
 - `docker compose logs` shows the console of the server. The administration
   password of the first start stays readable there: replace it with
-  `docker compose exec xvserver /xvserver admin-password`, which shows the
+  `docker compose exec xvserve /xvserve admin-password`, which shows the
   new one to you alone.
 - To update: `docker compose pull`, then `docker compose up -d`.
-- To build the image yourself: `docker build -t xvserver .`
+- To build the image yourself: `docker build -t xvserve .`
 
 ### Configuration with the image
 
@@ -258,11 +258,11 @@ What a container changes:
 
 ## Administration page (xvserv-admin)
 
-`xvserver serve` also serves an administration page at
+`xvserve serve` also serves an administration page at
 `https://<address of the server>:32350/` (<https://127.0.0.1:32350/> on the
 server machine). At first start the server prints its password in the
 console, once (only a hash of it is kept, in `xvserver-admin.hash`);
-`./xvserver admin-password` makes a new one and closes the open admin
+`./xvserve admin-password` makes a new one and closes the open admin
 sessions. A session ends after 30 minutes without the page open, after 12
 hours at most, and at the log-out.
 

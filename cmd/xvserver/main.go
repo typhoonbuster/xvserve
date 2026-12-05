@@ -1,7 +1,7 @@
-// xvserver: private server for Dragon Ball Xenoverse (PC).
+// xvserve: private server for Dragon Ball Xenoverse (PC).
 //
-//	xvserver serve   -config xvserver.json
-//	xvserver admin-password -config xvserver.json
+//	xvserve serve   -config xvserver.json
+//	xvserve admin-password -config xvserver.json
 //
 // The game is sent to the server by xvredirect (see the xvredirect folder),
 // built and shipped apart from the server: the server never changes the game.
@@ -16,13 +16,13 @@ import (
 )
 
 func usage() {
-	fmt.Fprintf(os.Stderr, `xvserver - private server for Dragon Ball Xenoverse (PC)
+	fmt.Fprintf(os.Stderr, `xvserve - private server for Dragon Ball Xenoverse (PC)
 
 Commands:
   serve    Run the server (HTTPS API + online Hall servers)
   admin-password  Make a new password for the admin page (xvserv-admin)
 
-Run "xvserver <command> -h" for the options of a command.
+Run "xvserve <command> -h" for the options of a command.
 `)
 	os.Exit(2)
 }

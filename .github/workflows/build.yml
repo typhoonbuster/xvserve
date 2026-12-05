@@ -1,9 +1,9 @@
 # Build the release with scripts/build.sh and attach its three files to the
 # run as artifacts:
-#   xvserver-linux-amd64.tar.gz  the server for Linux and its launcher
-#   xvserver-windows-amd64.zip   the server for Windows and its launcher
-#   xvredirect.zip               dinput8.dll and xvredirect.ini, set to a
-#                                server on 127.0.0.1 (players edit the file)
+#   xvserve-linux-amd64.tar.gz  the server for Linux and its launcher
+#   xvserve-windows-amd64.zip   the server for Windows and its launcher
+#   xvredirect.zip              dinput8.dll and xvredirect.ini, set to a
+#                               server on 127.0.0.1 (players edit the file)
 # and build the container image of the server (Dockerfile), published from
 # the master branch as ghcr.io/<owner>/<repository>:latest.
 #
@@ -47,21 +47,21 @@ jobs:
       # archive, and each file is uploaded as it is.
       - name: Pack
         run: |
-          tar -czf xvserver-linux-amd64.tar.gz --transform 's,^linux,xvserver-linux-amd64,' -C dist linux
-          zip --junk-paths xvserver-windows-amd64.zip dist/windows/*
+          tar -czf xvserve-linux-amd64.tar.gz --transform 's,^linux,xvserve-linux-amd64,' -C dist linux
+          zip --junk-paths xvserve-windows-amd64.zip dist/windows/*
           zip --junk-paths xvredirect.zip dist/client/*
 
       - name: Upload the Linux server
         uses: actions/upload-artifact@v7
         with:
-          path: xvserver-linux-amd64.tar.gz
+          path: xvserve-linux-amd64.tar.gz
           archive: false
           if-no-files-found: error
 
       - name: Upload the Windows server
         uses: actions/upload-artifact@v7
         with:
-          path: xvserver-windows-amd64.zip
+          path: xvserve-windows-amd64.zip
           archive: false
           if-no-files-found: error
 
@@ -93,10 +93,10 @@ jobs:
 
       - name: Check that the image starts
         run: |
-          docker run --detach --name xvserver --publish 127.0.0.1:32346:32346 "${IMAGE,,}:latest"
+          docker run --detach --name xvserve --publish 127.0.0.1:32346:32346 "${IMAGE,,}:latest"
           curl --insecure --silent --show-error --fail --output /dev/null \
             --retry 20 --retry-delay 1 --retry-all-errors https://127.0.0.1:32346/
-          docker stop xvserver
+          docker stop xvserve
 
       # master is published as latest, a tag v* under its own name.
       - name: Publish the image
@@ -112,38 +112,49 @@ jobs:
             docker push "${IMAGE,,}:latest"
           fi
 
-  # A tag v* makes a release of what this run built and published.
+  # Every push gets the three files back as a release holds them and checks
+  # them; a tag v* publishes them as a release.
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push'
     needs: [build, image]
     runs-on: ubuntu-latest
     permissions:
-      contents: write # to create the release
+      contents: write # to create the release (on a tag)
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: xvserver-linux-amd64.tar.gz
+          name: xvserve-linux-amd64.tar.gz
 
+      # skip-decompress: the action unpacks a zip file it downloads.
       - uses: actions/download-artifact@v8
         with:
-          name: xvserver-windows-amd64.zip
+          name: xvserve-windows-amd64.zip
+          skip-decompress: true
 
       - uses: actions/download-artifact@v8
         with:
           name: xvredirect.zip
+          skip-decompress: true
+
+      - name: Check the files
+        run: |
+          tar -tzvf xvserve-linux-amd64.tar.gz
+          unzip -l xvserve-windows-amd64.zip
+          unzip -l xvredirect.zip
 
       # The notes: the files, then the changes since the previous release
       # (written by GitHub from the merged pull requests).
       - name: Create the release
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          notes="- \`xvserver-linux-amd64.tar.gz\`, \`xvserver-windows-amd64.zip\`: the server and its launcher
+          notes="- \`xvserve-linux-amd64.tar.gz\`, \`xvserve-windows-amd64.zip\`: the server and its launcher
           - \`xvredirect.zip\`: \`dinput8.dll\` and \`xvredirect.ini\` for the players, set to a server on 127.0.0.1 (write the address of yours in \`xvredirect.ini\`)
           - container image: \`ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_REF_NAME\`
 
           README.md explains how to set them up."
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
             --notes "$notes" --generate-notes \
-            xvserver-linux-amd64.tar.gz xvserver-windows-amd64.zip xvredirect.zip
+            xvserve-linux-amd64.tar.gz xvserve-windows-amd64.zip xvredirect.zip

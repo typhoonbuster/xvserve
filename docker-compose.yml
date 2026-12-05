@@ -2,7 +2,7 @@
 # file. The server keeps its files (xvserver.json, certificates, saved
 # state) in the "data" folder next to it. See README.md ("Docker").
 services:
-  xvserver:
+  xvserve:
     image: ghcr.io/typhoonbuster/xvserve:latest
     restart: unless-stopped
     ports:
