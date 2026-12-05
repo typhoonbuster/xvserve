@@ -1,0 +1,526 @@
+[
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "log-in bob",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 2
+		}
+	},
+	{
+		"step": "log-in carol",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 3
+		}
+	},
+	{
+		"step": "log-in dave",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 4
+		}
+	},
+	{
+		"step": "log-in erin",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 5
+		}
+	},
+	{
+		"step": "getlobbylist: empty server",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"58"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"area": [
+				{
+					"aid": 1,
+					"maxUser": 4,
+					"numUser": 0
+				}
+			],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "getlobbylist: two players in Hall 1",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"58"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"area": [
+				{
+					"aid": 1,
+					"maxUser": 4,
+					"numUser": 2
+				}
+			],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "enterlobby: place in Hall 1",
+		"request": "GET /BirdLoginServer/enterlobby/0/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628032,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "getlobbylist: Hall 1 full with the reservation",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"58"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"area": [
+				{
+					"aid": 2,
+					"maxUser": 4,
+					"numUser": 0
+				}
+			],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "enterlobby: Hall 1 full, Hall 2 given",
+		"request": "GET /BirdLoginServer/enterlobby/0/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628288,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "getlobbylist: one reservation in Hall 2",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"58"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"area": [
+				{
+					"aid": 2,
+					"maxUser": 4,
+					"numUser": 1
+				}
+			],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "enterlobby: already in the full Hall",
+		"request": "GET /BirdLoginServer/enterlobby/0/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628032,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "enterlobby: unknown Hall",
+		"request": "GET /BirdLoginServer/enterlobby/0/9",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628544,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "getlobbylist: two reservations in Hall 2",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"58"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"area": [
+				{
+					"aid": 2,
+					"maxUser": 4,
+					"numUser": 2
+				}
+			],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "enterlobby: last place of Hall 2",
+		"request": "GET /BirdLoginServer/enterlobby/0/2",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628800,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "getlobbylist: all Halls full",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"25"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"area": [],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "enterlobby: all Halls full",
+		"request": "GET /BirdLoginServer/enterlobby/0/1",
+		"status": 503,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "getlobbylist: reservations expired",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"58"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"area": [
+				{
+					"aid": 2,
+					"maxUser": 4,
+					"numUser": 0
+				}
+			],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "enterlobby: Hall 2 after the reservations expired",
+		"request": "GET /BirdLoginServer/enterlobby/0/2",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511629056,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "enterlobby without a Hall",
+		"request": "GET /BirdLoginServer/enterlobby/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511629056,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "enterlobby: Host without a port",
+		"request": "GET /BirdLoginServer/enterlobby/x/2",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"245"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511629056,
+			"nrt_host": "192.0.2.5",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "192.0.2.5",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "get_cid/2 before enterlobby",
+		"request": "GET /BirdLoginServer/get_cid/2",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511629058,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "enterlobby keeps the character id",
+		"request": "GET /BirdLoginServer/enterlobby/0/2",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511629058,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	}
+]

@@ -1,0 +1,5 @@
+; The user32.dll functions used by xvredirect (32-bit, stdcall).
+LIBRARY USER32.dll
+EXPORTS
+	EnumWindows@8
+	GetWindowThreadProcessId@8

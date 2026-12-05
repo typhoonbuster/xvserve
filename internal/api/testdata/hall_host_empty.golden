@@ -1,0 +1,50 @@
+[
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "enterlobby",
+		"request": "GET /BirdLoginServer/enterlobby/0/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628032,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	}
+]

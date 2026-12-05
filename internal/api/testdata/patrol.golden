@@ -1,0 +1,634 @@
+[
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "log-in bob",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 2
+		}
+	},
+	{
+		"step": "log-in carol",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 3
+		}
+	},
+	{
+		"step": "log-in dave",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 4
+		}
+	},
+	{
+		"step": "log-in erin",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 5
+		}
+	},
+	{
+		"step": "hire_helpers: two partners, the favourite first",
+		"request": "GET /BirdLoginServer/hire_helpers/2/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"22"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "1200020000030000000100000002000000010000f6ff"
+	},
+	{
+		"step": "hire_helpers: 0 means one",
+		"request": "GET /BirdLoginServer/hire_helpers/0/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"14"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "0a0001000003000000010000faff"
+	},
+	{
+		"step": "hire_helpers: at most 10",
+		"request": "GET /BirdLoginServer/hire_helpers/99/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"22"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "1200020000030000000100000002000000010000f6ff"
+	},
+	{
+		"step": "hire_helpers without arguments",
+		"request": "GET /BirdLoginServer/hire_helpers",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"14"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "0a0001000003000000010000faff"
+	},
+	{
+		"step": "hire_casts",
+		"request": "GET /BirdLoginServer/hire_casts/0/1/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"16"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "0c00010000030000000100000000faff"
+	},
+	{
+		"step": "pickup_characters",
+		"request": "GET /BirdLoginServer/pickup_characters/5",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"250"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "f6000200000300000001000030313130303030313030303030303033024361726f6c000000000000000000000022222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222203282200020000000100003031313030303031303030303030303201426f6200000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111021e11dce6"
+	},
+	{
+		"step": "report_win_result",
+		"request": "POST /BirdLoginServer/report_win_result",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "report_win_result again",
+		"request": "POST /BirdLoginServer/report_win_result",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "thank_you_friend",
+		"request": "GET /BirdLoginServer/thank_you_friend/1099511628288",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "thank_you_friend again",
+		"request": "GET /BirdLoginServer/thank_you_friend/1099511628288",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "thank_you_friend: not a partner",
+		"request": "GET /BirdLoginServer/thank_you_friend/999",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "thank_you_friend: not a number",
+		"request": "GET /BirdLoginServer/thank_you_friend/abc",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "thank_you_friend without an id",
+		"request": "GET /BirdLoginServer/thank_you_friend",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_character_owner_information: partners only",
+		"request": "POST /BirdLoginServer/get_character_owner_information",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"54"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "32000200000200000001000030313130303030313030303030303032000300000001000030313130303030313030303030303033ebf9"
+	},
+	{
+		"step": "get_training_result",
+		"request": "GET /BirdLoginServer/get_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"181"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"bonus": {
+				"bonusItems": [],
+				"exp": 50,
+				"thankYouCount": 1,
+				"time": 1781524800000,
+				"totalBattleCount": 2,
+				"totalQuestCount": 0,
+				"totalSuccessCount": 0,
+				"totalWinCount": 1,
+				"zeny": 130
+			},
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_training_result",
+		"request": "GET /BirdLoginServer/get_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"181"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"bonus": {
+				"bonusItems": [],
+				"exp": 80,
+				"thankYouCount": 0,
+				"time": 1781524800000,
+				"totalBattleCount": 4,
+				"totalQuestCount": 1,
+				"totalSuccessCount": 1,
+				"totalWinCount": 0,
+				"zeny": 140
+			},
+			"result": "OK"
+		}
+	},
+	{
+		"step": "clear_training_result",
+		"request": "GET /BirdLoginServer/clear_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_training_result after clear",
+		"request": "GET /BirdLoginServer/get_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_training_result: empty slot",
+		"request": "GET /BirdLoginServer/get_training_result/5",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_training_result: no start time",
+		"request": "GET /BirdLoginServer/get_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"180"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"bonus": {
+				"bonusItems": [],
+				"exp": 10,
+				"thankYouCount": 0,
+				"time": 1781525280000,
+				"totalBattleCount": 1,
+				"totalQuestCount": 0,
+				"totalSuccessCount": 0,
+				"totalWinCount": 0,
+				"zeny": 20
+			},
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_training_result: large counters",
+		"request": "GET /BirdLoginServer/get_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"186"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"bonus": {
+				"bonusItems": [],
+				"exp": 700140,
+				"thankYouCount": 100000,
+				"time": 5,
+				"totalBattleCount": 65535,
+				"totalQuestCount": 2,
+				"totalSuccessCount": 1,
+				"totalWinCount": 3,
+				"zeny": 6400200
+			},
+			"result": "OK"
+		}
+	},
+	{
+		"step": "hire_helpers: avatar no longer lent",
+		"request": "GET /BirdLoginServer/hire_helpers/2/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"14"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "0a0001000003000000010000faff"
+	},
+	{
+		"step": "report_win_result: hire too old",
+		"request": "POST /BirdLoginServer/report_win_result",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "thank_you_friend: hire too old",
+		"request": "GET /BirdLoginServer/thank_you_friend/1099511628544",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_training_result: nothing counted",
+		"request": "GET /BirdLoginServer/get_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"181"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"bonus": {
+				"bonusItems": [],
+				"exp": 90,
+				"thankYouCount": 0,
+				"time": 1781524800000,
+				"totalBattleCount": 5,
+				"totalQuestCount": 1,
+				"totalSuccessCount": 1,
+				"totalWinCount": 0,
+				"zeny": 160
+			},
+			"result": "OK"
+		}
+	},
+	{
+		"step": "hire_helpers",
+		"request": "GET /BirdLoginServer/hire_helpers/1/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"14"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "0a0001000003000000010000faff"
+	},
+	{
+		"step": "report_win_result: more than 10 partners",
+		"request": "POST /BirdLoginServer/report_win_result",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "report_win_result: not JSON",
+		"request": "POST /BirdLoginServer/report_win_result",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_training_result: battle counted, no win",
+		"request": "GET /BirdLoginServer/get_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"182"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"bonus": {
+				"bonusItems": [],
+				"exp": 100,
+				"thankYouCount": 0,
+				"time": 1781524800000,
+				"totalBattleCount": 6,
+				"totalQuestCount": 1,
+				"totalSuccessCount": 1,
+				"totalWinCount": 0,
+				"zeny": 180
+			},
+			"result": "OK"
+		}
+	}
+]

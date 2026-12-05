@@ -1,0 +1,166 @@
+[
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "get_event_list",
+		"request": "GET /BirdLoginServer/get_event_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"25"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"list": [],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_winner_list",
+		"request": "GET /BirdLoginServer/get_winner_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"28"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"winners": []
+		}
+	},
+	{
+		"step": "get_ranking_list",
+		"request": "GET /BirdLoginServer/get_ranking_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"29"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"rankings": [],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_ranking",
+		"request": "GET /BirdLoginServer/get_ranking/0/0/10",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"48"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"begin": 0,
+			"ranking": [],
+			"result": "OK",
+			"times": 1
+		}
+	},
+	{
+		"step": "get_ranking: negative start, no count",
+		"request": "GET /BirdLoginServer/get_ranking/3/-5/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"48"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"begin": 0,
+			"ranking": [],
+			"result": "OK",
+			"times": 4
+		}
+	},
+	{
+		"step": "get_ranking without arguments",
+		"request": "GET /BirdLoginServer/get_ranking",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"48"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"begin": 0,
+			"ranking": [],
+			"result": "OK",
+			"times": 1
+		}
+	},
+	{
+		"step": "join_event: no event to join",
+		"request": "GET /BirdLoginServer/join_event/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "report_qp: no tournament",
+		"request": "POST /BirdLoginServer/report_qp",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	}
+]

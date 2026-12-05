@@ -1,0 +1,133 @@
+[
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "get_information",
+		"request": "GET /BirdLoginServer/get_information",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"581"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"information": [
+				{
+					"begin_at": 1781521200000,
+					"end_at": 4102444799000,
+					"informationType": 0,
+					"message": "\u003cb\u003e\u0026\u003c/b\u003e",
+					"title": "Second"
+				},
+				{
+					"begin_at": 1781352000000,
+					"end_at": 4102444799000,
+					"informationType": 0,
+					"message": "hello",
+					"title": "First"
+				},
+				{
+					"begin_at": 1420066800000,
+					"end_at": 4102441199000,
+					"informationType": 1,
+					"message": "m1",
+					"title": "Open"
+				},
+				{
+					"begin_at": 1781438400000,
+					"end_at": 4102444799000,
+					"informationType": 0,
+					"message": "m3",
+					"title": "Default dates"
+				},
+				{
+					"begin_at": 1781438400000,
+					"end_at": 1782860400000,
+					"informationType": 0,
+					"message": "m5",
+					"title": "Bad date"
+				}
+			],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_system_message",
+		"request": "GET /BirdLoginServer/get_system_message/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"date": 0,
+			"message": "",
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_system_message: another date",
+		"request": "GET /BirdLoginServer/get_system_message/1700000000",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"date": 0,
+			"message": "",
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_system_message without a date",
+		"request": "GET /BirdLoginServer/get_system_message",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"date": 0,
+			"message": "",
+			"result": "OK"
+		}
+	}
+]

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>xvserv-admin</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<section id="login" class="login" hidden>
+  <form id="login-form" class="login-card">
+    <h1>xvserv-admin</h1>
+    <p class="muted">Xenoverse private server administration</p>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required autofocus>
+    <button type="submit">Log in</button>
+    <p id="login-error" class="error" role="alert"></p>
+    <p class="hint">The password was shown in the server console at first start.
+      <code>xvserver admin-password</code> makes a new one.</p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">XV</span>
+      <div>
+        <h1>xvserv-admin</h1>
+        <p class="muted" id="updated">&nbsp;</p>
+      </div>
+    </div>
+    <button id="logout" class="ghost">Log out</button>
+  </header>
+
+  <main>
+    <section class="stats" aria-label="Summary">
+      <div class="stat"><span id="s-players">0</span><small>players online</small></div>
+      <div class="stat"><span id="s-parties">0</span><small>parties</small></div>
+      <div class="stat"><span id="s-rooms">0</span><small>rooms</small></div>
+      <div class="stat"><span id="s-patrol">0</span><small>lent avatars</small></div>
+      <div class="stat"><span id="s-accounts">0</span><small>accounts</small></div>
+    </section>
+
+    <section class="panel">
+      <h2>Halls</h2>
+      <div id="halls" class="halls"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Auto patrol</h2>
+      <p class="muted">Avatars other players can take along while their owner is away, and what they did since their owner last collected the rewards.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Character</th><th>Account</th><th>Race</th><th class="num">Level</th>
+            <th>Results since</th><th class="num">Battles</th><th class="num">Wins</th>
+            <th class="num">Quests</th><th class="num">Cleared</th><th class="num">Thanks</th>
+          </tr></thead>
+          <tbody id="patrol"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="panel">
+        <h2>Announcements</h2>
+        <p class="muted">Shown in the Hall, on the bulletin board ("Events" button), newest first.</p>
+        <form id="news-form" class="form">
+          <label for="news-title">Title <small id="news-title-count" class="counter"></small></label>
+          <input id="news-title" required>
+          <label for="news-message">Message <small id="news-message-count" class="counter"></small></label>
+          <textarea id="news-message" rows="4" required></textarea>
+          <p class="hint">The game font may not show every character: plain letters are the safest.</p>
+          <button type="submit">Publish</button>
+          <p id="news-status" class="status" role="status"></p>
+        </form>
+        <ul id="news" class="list"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>System gifts</h2>
+        <p class="muted">Gifts from the server, in the second list of the in-game gift box. Kept 30 days.</p>
+        <form id="gift-form" class="form">
+          <fieldset class="radios">
+            <legend>Recipient</legend>
+            <label><input type="radio" name="to" value="all" checked> Every account</label>
+            <label><input type="radio" name="to" value="one"> One account</label>
+          </fieldset>
+          <div id="gift-account-row" hidden>
+            <label for="gift-account">Account code</label>
+            <input id="gift-account" list="accounts" placeholder="ABCD-EFGH" autocomplete="off" spellcheck="false">
+            <datalist id="accounts"></datalist>
+          </div>
+          <div class="row3">
+            <div><label for="gift-type">Type</label><input id="gift-type" type="number" min="0" max="255" required></div>
+            <div><label for="gift-item">Item</label><input id="gift-item" type="number" min="0" max="65535" required></div>
+            <div><label for="gift-count">Count</label><input id="gift-count" type="number" min="1" max="255" value="1" required></div>
+          </div>
+          <div id="items-row" hidden>
+            <p class="hint">Items players already gave each other (click to use):</p>
+            <div id="items" class="chips"></div>
+          </div>
+          <p class="hint warn">An item number the game does not know may confuse it: prefer the items above.</p>
+          <button type="submit">Send gift</button>
+          <p id="gift-status" class="status" role="status"></p>
+        </form>
+        <h3>Waiting to be picked up</h3>
+        <ul id="gifts" class="list"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

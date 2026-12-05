@@ -1,0 +1,674 @@
+[
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "log-in bob",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 2
+		}
+	},
+	{
+		"step": "log-in carol",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 3
+		}
+	},
+	{
+		"step": "get_favorite_list: empty",
+		"request": "GET /BirdLoginServer/get_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "append_to_favorite_list: unknown character",
+		"request": "POST /BirdLoginServer/append_to_favorite_list",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "append_to_favorite_list: own character",
+		"request": "POST /BirdLoginServer/append_to_favorite_list",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "append_to_favorite_list: no id",
+		"request": "POST /BirdLoginServer/append_to_favorite_list",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "append_to_favorite_list",
+		"request": "POST /BirdLoginServer/append_to_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "append_to_favorite_list again",
+		"request": "POST /BirdLoginServer/append_to_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_favorite_list",
+		"request": "GET /BirdLoginServer/get_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"32"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "1c0001000002000000010000426f6200000000000000000000000000032abbfe"
+	},
+	{
+		"step": "remove_from_favorite_list: not JSON",
+		"request": "POST /BirdLoginServer/remove_from_favorite_list",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "remove_from_favorite_list: not a favourite",
+		"request": "POST /BirdLoginServer/remove_from_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "remove_from_favorite_list",
+		"request": "POST /BirdLoginServer/remove_from_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_favorite_list after removal",
+		"request": "GET /BirdLoginServer/get_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "get_player_history",
+		"request": "GET /BirdLoginServer/get_player_history",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "send_gift",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/1/42/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		},
+		"notified": [
+			"0110000100000001"
+		]
+	},
+	{
+		"step": "send_gift: missing count",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/1/42",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "send_gift: type out of range",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/256/42/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "send_gift: item out of range",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/1/65536/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "send_gift: count 0",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/1/42/0",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "send_gift: count out of range",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/1/42/256",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "send_gift: recipient not a number",
+		"request": "GET /BirdLoginServer/send_gift/1/abc/1/42/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "send_gift: unknown recipient",
+		"request": "GET /BirdLoginServer/send_gift/1/999/1/42/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "send_gift: to oneself",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628288/1/42/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "get_item_box_status",
+		"request": "GET /BirdLoginServer/get_item_box_status",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000100feff"
+	},
+	{
+		"step": "get_item_box_status with a system gift",
+		"request": "GET /BirdLoginServer/get_item_box_status",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000101fdff"
+	},
+	{
+		"step": "get_item_box_detail",
+		"request": "GET /BirdLoginServer/get_item_box_detail",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"88"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "540001000100000000000000002227cb9e01000001000000000000000002000000010000012a000101000200000000000000002227cb9e0100000200000000000000000000000000000002070003002227cb9e010000a300"
+	},
+	{
+		"step": "pick_up_system_gift: a player's gift",
+		"request": "GET /BirdLoginServer/pick_up_system_gift/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "pick_up_user_gift",
+		"request": "GET /BirdLoginServer/pick_up_user_gift/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"40"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "24000100000000000000002227cb9e01000001000000000000000002000000010000012a00011b00"
+	},
+	{
+		"step": "pick_up_user_gift again",
+		"request": "GET /BirdLoginServer/pick_up_user_gift/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "pick_up_user_gift: not a number",
+		"request": "GET /BirdLoginServer/pick_up_user_gift/abc",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "pick_up_user_gift without an id",
+		"request": "GET /BirdLoginServer/pick_up_user_gift",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "pick_up_system_gift",
+		"request": "GET /BirdLoginServer/pick_up_system_gift/2",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"40"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "24000200000000000000002227cb9e01000002000000000000000000000000000000020700033c00"
+	},
+	{
+		"step": "get_gift_reception_history",
+		"request": "GET /BirdLoginServer/get_gift_reception_history",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"30"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "1a0001000002000000010000002227cb9e01000001000000000000004700"
+	},
+	{
+		"step": "get_gift_transmission_history: nothing sent",
+		"request": "GET /BirdLoginServer/get_gift_transmission_history",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "get_gift_transmission_history",
+		"request": "GET /BirdLoginServer/get_gift_transmission_history",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"30"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "1a0001000001000000010000002227cb9e01000001000000000000004800"
+	},
+	{
+		"step": "send_gift: tenth gift waiting from one player",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/1/43/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		},
+		"notified": [
+			"0110000100000001"
+		]
+	},
+	{
+		"step": "send_gift: eleventh gift waiting from one player",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/1/43/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "get_item_box_status: gifts expired",
+		"request": "GET /BirdLoginServer/get_item_box_status",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "get_gift_reception_history: expired",
+		"request": "GET /BirdLoginServer/get_gift_reception_history",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "get_gift_transmission_history: expired",
+		"request": "GET /BirdLoginServer/get_gift_transmission_history",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "send_gift without a character",
+		"request": "GET /BirdLoginServer/send_gift/1/1099511628032/1/42/1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	}
+]

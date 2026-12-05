@@ -1,0 +1,10 @@
+; Exports of xvredirect: those of dinput8.dll, passed to the system's
+; dinput8.dll.
+LIBRARY xvredirect
+EXPORTS
+	DirectInput8Create
+	DllCanUnloadNow PRIVATE
+	DllGetClassObject PRIVATE
+	DllRegisterServer PRIVATE
+	DllUnregisterServer PRIVATE
+	GetdfDIJoystick

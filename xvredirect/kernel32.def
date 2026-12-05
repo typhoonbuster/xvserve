@@ -1,0 +1,18 @@
+; The kernel32.dll functions used by xvredirect (32-bit, stdcall).
+LIBRARY KERNEL32.dll
+EXPORTS
+	CloseHandle@4
+	CreateFileA@28
+	CreateThread@24
+	DisableThreadLibraryCalls@4
+	GetCurrentProcessId@0
+	GetLocalTime@4
+	GetModuleFileNameA@12
+	GetModuleHandleA@4
+	GetPrivateProfileStringA@24
+	GetProcAddress@8
+	GetSystemDirectoryA@8
+	LoadLibraryA@4
+	Sleep@4
+	VirtualProtect@16
+	WriteFile@20
