@@ -171,8 +171,24 @@ The server is also published as a container image,
 rebuilt at each change of the `master` branch. It replaces steps 1 and 2 for
 the server; players still need xvredirect (step 3).
 
-With Docker and its Compose plugin, put
-[`docker-compose.yml`](docker-compose.yml) in a folder of the server machine
+With Docker and its Compose plugin, put this
+[`docker-compose.yml`](docker-compose.yml) in a folder of the server
+machine:
+
+```yaml
+services:
+  xvserver:
+    image: ghcr.io/typhoonbuster/xvserve:latest
+    restart: unless-stopped
+    ports:
+      - "32346:32346" # HTTPS API
+      - "32348:32348" # Hall, real-time
+      - "32349:32349" # Hall, non real-time
+      - "32350:32350" # administration page ("127.0.0.1:32350:32350": this machine only)
+    volumes:
+      - ./data:/data
+```
+
 and run, from that folder:
 
 ```bash
@@ -181,28 +197,52 @@ docker compose up -d
 
 Docker then keeps the server running, and starts it again with the machine.
 
-- The files of the server (`xvserver.json`, the certificates, the saved
-  state) are in the `data` folder next to `docker-compose.yml`. After a
-  change of `data/xvserver.json`: `docker compose restart`.
 - `docker compose logs` shows the console of the server. The administration
   password of the first start stays readable there: replace it with
   `docker compose exec xvserver /xvserver admin-password`, which shows the
   new one to you alone.
 - To update: `docker compose pull`, then `docker compose up -d`.
-- The four ports are the same as without Docker. On Linux, a port published
-  by Docker is not filtered by firewalls such as ufw: to keep the
-  administration page to the server machine, publish its port as
-  `"127.0.0.1:32350:32350"` in `docker-compose.yml`.
-- Some installations of Docker hide the addresses of the clients from the
-  container (Docker Desktop on Windows and macOS, rootless Docker): the
+- To build the image yourself: `docker build -t xvserver .`
+
+### Configuration with the image
+
+The server in the container reads the same `xvserver.json` as anywhere else,
+with the same settings (see "Configuration" below). It keeps all its files
+in `/data`, which `docker-compose.yml` maps to the `data` folder next to it:
+at first start the server creates `data/xvserver.json` there, with the
+default settings, next to its certificates and its saved state. Change
+`data/xvserver.json`, then `docker compose restart`.
+
+What a container changes:
+
+- **Ports.** The server listens inside the container on the ports of
+  `xvserver.json`, and each line of `ports` opens one of them on the
+  machine (`"port of the machine:port in the container"`).
+  - `rt_port` and `nrt_port`: the server gives these two numbers to the
+    games, so the machine must use the same ones. To change one, change it
+    in `xvserver.json` and on both sides of its line in
+    `docker-compose.yml`.
+  - `https_port` and `admin_port`: the port of the machine can be another
+    one, by changing the left-hand number alone (`"8443:32346"`). Players
+    set the port of the machine as `port` in `xvredirect.ini`.
+- **Listening addresses.** Leave `listen` and `admin_listen` empty: inside a
+  container `127.0.0.1` is the container itself, and nothing outside it
+  reaches a server that listens there. To keep the administration page to
+  the server machine, publish its port as `"127.0.0.1:32350:32350"`
+  instead. On Linux, a port published by Docker is not filtered by
+  firewalls such as ufw.
+- **Addresses of the clients.** Some installations of Docker hide them from
+  the container (Docker Desktop on Windows and macOS, rootless Docker): the
   server then sees every player, and every visitor of the administration
   page, at one same address. There, raise `max_connections_per_ip` above
   the number of players, and choose who reaches the administration page
   with its published port, not with `admin_allowed_ips`. On Linux,
   `network_mode: host` in place of `ports` gives the container the network
-  of the machine itself.
-
-To build the image yourself: `docker build -t xvserver .`
+  of the machine itself: the ports and addresses are then those of
+  `xvserver.json`, as without Docker.
+- **Files.** Keep the names of the files as they are (`cert_file`,
+  `data_file`, `log_dir`...): they are in `/data`, the only folder that is
+  kept when the container is replaced.
 
 ## Administration page (xvserv-admin)
 
