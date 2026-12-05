@@ -483,3 +483,4 @@ Addresses in the game's code and other reverse-engineering notes are in
 | `internal/wire` | the codec between Go structs and the game's binary layouts |
 | `docs/PROTOCOL.md` | protocol notes |
 | `scripts/` | release build (server and xvredirect) and launchers |
+| `.github/workflows` | the same release build on GitHub, kept as artifacts of each run |

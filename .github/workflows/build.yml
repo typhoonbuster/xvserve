@@ -1,0 +1,63 @@
+# Build the release with scripts/build.sh and attach its three parts to the
+# run as artifacts:
+#   xvserver-linux-amd64.tar.gz  the server for Linux and its launcher
+#   xvserver-windows-amd64       the server for Windows and its launcher
+#   xvredirect                   dinput8.dll and xvredirect.ini, set to a
+#                                server on 127.0.0.1 (players edit the file)
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # A pull request from a branch of this repository is already built by
+    # the push of that branch.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false # the module has no dependency to cache
+
+      - name: Install clang, lld and llvm-dlltool (for xvredirect)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld llvm
+
+      - name: Build
+        run: scripts/build.sh
+
+      # A zipped artifact loses the executable bit of its files: the Linux
+      # server goes into a tar archive, uploaded as it is.
+      - name: Pack the Linux server
+        run: tar -czf xvserver-linux-amd64.tar.gz --transform 's,^linux,xvserver-linux-amd64,' -C dist linux
+
+      - name: Upload the Linux server
+        uses: actions/upload-artifact@v7
+        with:
+          path: xvserver-linux-amd64.tar.gz
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload the Windows server
+        uses: actions/upload-artifact@v7
+        with:
+          name: xvserver-windows-amd64
+          path: dist/windows/
+          if-no-files-found: error
+
+      - name: Upload xvredirect
+        uses: actions/upload-artifact@v7
+        with:
+          name: xvredirect
+          path: dist/client/
+          if-no-files-found: error
