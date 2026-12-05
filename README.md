@@ -120,8 +120,9 @@ administration password (`xvserver-admin.hash`) are created next to it.
 Keep these files, `xvserver-data.json` and its `.bak` copy to yourself.
 
 Ports (TCP): **32346** (HTTPS API), **32348** (Hall, real-time), **32349**
-(Hall, non real-time), and **32350** for the administration page, on this
-machine only (see below). None of them needs administrator rights.
+(Hall, non real-time), and **32350** for the administration page, which
+never answers the Internet (see below). None of them needs administrator
+rights.
 
 ### 3. Give xvredirect to every player
 
@@ -167,20 +168,35 @@ poses, outfits, names, chat).
 ## Administration page (xvserv-admin)
 
 `xvserver serve` also serves an administration page at
-<http://127.0.0.1:32350/>, reachable from the server machine only. At
-first start the server prints its password in the console, once (only a hash
-of it is kept, in `xvserver-admin.hash`); `./xvserver admin-password` makes a
-new one and closes the open admin sessions. A session ends after 30 minutes
-without the page open, after 12 hours at most, and at the log-out. To use
-the page from another machine, go through an SSH tunnel
-(`ssh -L 32350:127.0.0.1:32350 server`).
+`https://<address of the server>:32350/` (<https://127.0.0.1:32350/> on the
+server machine). At first start the server prints its password in the
+console, once (only a hash of it is kept, in `xvserver-admin.hash`);
+`./xvserver admin-password` makes a new one and closes the open admin
+sessions. A session ends after 30 minutes without the page open, after 12
+hours at most, and at the log-out.
 
-With an `admin_listen` other than this machine's address, the page is served
-over HTTPS with a certificate of its own (`admin_cert_file` /
-`admin_key_file`), created self-signed at first start: the browser warns
-once, and the server prints the SHA-256 fingerprint of the certificate at
-each start, to compare with the one the browser shows before accepting it.
-A certificate from an authority can be put in the same two files instead.
+The page only answers the server machine and the private networks it is on
+(a home or office network: addresses in 10.x.x.x, 172.16-31.x.x and
+192.168.x.x, their IPv6 counterparts fc00::/7, and link-local addresses). A
+client from the Internet is turned away as soon as it connects, whatever
+the firewall lets through. To use the page over the Internet, go through an
+SSH tunnel (`ssh -L 32350:127.0.0.1:32350 server`, then
+<https://127.0.0.1:32350/>).
+
+The server judges a client by the address it connects from. Where something
+else connects in the clients' place (a reverse proxy, or a container network
+that hides the addresses of the clients), every client looks like one of a
+private network: there, open the port of the page to the right machines only
+(for a container, publish it on the machine's own address: `127.0.0.1:32350`).
+
+The page is served over HTTPS with a certificate of its own
+(`admin_cert_file` / `admin_key_file`), created self-signed at first start:
+the browser warns once, and the server prints the SHA-256 fingerprint of the
+certificate at each start, to compare with the one the browser shows before
+accepting it. A certificate from an authority can be put in the same two
+files instead. With `"admin_listen": "127.0.0.1"` the page listens on the
+server machine alone, and is served there over plain HTTP
+(<http://127.0.0.1:32350/>).
 
 The page shows:
 
@@ -234,7 +250,7 @@ the address of its own `xvredirect.ini`: there is nothing else to configure.
 | `trace_packets` | false | troubleshooting: dump every Hall packet, chat included, to `rt.log` / `nrt.log` (large files) |
 | `patrol_rewards` | see below | rewards of an avatar lent to other players ("auto patrol") |
 | `admin_port` | 32350 | administration page (0 = off) |
-| `admin_listen` | `127.0.0.1` | address of the administration page; any address other than this machine's serves it over HTTPS |
+| `admin_listen` | `""` | address the administration page listens on (empty = all interfaces), over HTTPS; `127.0.0.1` = this machine alone, over plain HTTP. Whatever the address, the page never answers the Internet |
 | `admin_password_file` | `xvserver-admin.hash` | hash of the administration password |
 | `admin_cert_file` / `admin_key_file` | `xvserver-admin-cert.pem` / `xvserver-admin-key.pem` | certificate of the administration page when it is served over HTTPS (self-signed, created when needed) |
 
@@ -320,15 +336,17 @@ through this server.
   invitation at a time, never for a player already in a party, and not
   again right after a refusal). Only the host of a battle room gives its
   Steam lobby.
-- **Administration page**: this machine only by default, random password
-  (only its hash is kept), sessions whose token the page keeps for its tab
-  and sends in a header (no cookie: a browser sends cookies to every port
-  of a machine), closed after 30 minutes without use and 12 hours at most,
-  changes only through JSON requests from the page itself, at most 5 log-in
-  attempts per minute and per address, checked one at a time, requests
-  naming another host refused (no DNS rebinding). Served on another
-  address, it uses HTTPS with a certificate of its own, not the one of the
-  game API. It never shows Steam ids, addresses or chat messages.
+- **Administration page**: only for this machine and private networks
+  (a client from the Internet is turned away when it connects), random
+  password (only its hash is kept), sessions whose token the page keeps for
+  its tab and sends in a header (no cookie: a browser sends cookies to every
+  port of a machine), closed after 30 minutes without use and 12 hours at
+  most, changes only through JSON requests from the page itself, at most 5
+  log-in attempts per minute and per address, checked one at a time. It is
+  served over HTTPS with a certificate of its own, not the one of the game
+  API; when it listens on this machine alone, over plain HTTP, requests
+  naming another host are refused (no DNS rebinding). It never shows Steam
+  ids, addresses or chat messages.
 - **API**: every request except the log-in needs a session; log-ins are
   limited to 20 per minute per address, and a session to about 20 requests
   per second; request bodies are limited to 64 KiB and connections are

@@ -53,10 +53,12 @@ type ServerConfig struct {
 	// PatrolRewards are the rewards of an avatar lent to other players while
 	// its owner is away ("auto patrol"); absent = defaults.
 	PatrolRewards *api.PatrolRewards `json:"patrol_rewards,omitempty"`
-	// Administration page xvserv-admin (0 = off). It listens on AdminListen,
-	// this machine only by default; any other address serves it over HTTPS,
-	// with the certificate of AdminCertFile / AdminKeyFile (created
-	// self-signed when missing).
+	// Administration page xvserv-admin (0 = off). It only answers this
+	// machine and private networks, never the Internet. It listens on
+	// AdminListen ("" = all interfaces, the default) and is served over
+	// HTTPS, with the certificate of AdminCertFile / AdminKeyFile (created
+	// self-signed when missing); on an address of this machine alone
+	// (127.0.0.1), over plain HTTP.
 	AdminPort         int    `json:"admin_port"`
 	AdminListen       string `json:"admin_listen"`
 	AdminPasswordFile string `json:"admin_password_file"` // hash of its password
@@ -97,7 +99,6 @@ func defaultServerConfig() ServerConfig {
 		MaxConnsPerIP:      32,
 		RTPushIntervalMs:   100,
 		AdminPort:          DefaultAdminPort,
-		AdminListen:        "127.0.0.1",
 		AdminPasswordFile:  "xvserver-admin.hash",
 		AdminCertFile:      "xvserver-admin-cert.pem",
 		AdminKeyFile:       "xvserver-admin-key.pem",

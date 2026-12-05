@@ -264,8 +264,9 @@ func newHTTPServer(h http.Handler, debug bool) *http.Server {
 	return srv
 }
 
-// startAdmin starts the administration page: plain HTTP on this machine,
-// HTTPS with a certificate of its own on any other address.
+// startAdmin starts the administration page, for this machine and private
+// networks only (admin.PrivateOnly): plain HTTP when it listens on this
+// machine alone, HTTPS with a certificate of its own otherwise.
 func startAdmin(cfg *ServerConfig, st *store.Store, halls admin.Live, errc chan<- error) error {
 	pw, err := admin.EnsurePassword(cfg.AdminPasswordFile)
 	if err != nil {
@@ -277,22 +278,21 @@ func startAdmin(cfg *ServerConfig, st *store.Store, halls admin.Live, errc chan<
 		log.Printf("ERROR: cannot listen for the admin page on port %d: %v", cfg.AdminPort, err)
 		return nil
 	}
-	ln = limit.Listener(ln, maxAdminConns, maxAdminConnsPerAddress)
+	ln = limit.Listener(admin.PrivateOnly(ln), maxAdminConns, maxAdminConnsPerAddress)
 	h := admin.New(admin.Config{Halls: cfg.Halls, News: cfg.News, PasswordFile: cfg.AdminPasswordFile,
 		Loopback: local}, st, halls)
 	srv := newHTTPServer(h, cfg.Debug)
-	scheme := "http"
+	scheme, reach := "http", "this machine only"
 	if local {
 		go func() { errc <- srv.Serve(ln) }()
 	} else {
-		scheme = "https"
+		scheme, reach = "https", "this machine and private networks only"
 		cert, err := admin.LoadOrCreateCert(cfg.AdminCertFile, cfg.AdminKeyFile, adminHosts(cfg))
 		if err != nil {
 			return fmt.Errorf("admin certificate: %w", err)
 		}
 		srv.TLSConfig = &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12}
 		go func() { errc <- srv.ServeTLS(ln, "", "") }()
-		log.Printf("WARNING: the admin page is reachable from other machines (admin_listen %q)", cfg.AdminListen)
 		log.Printf("Admin certificate %s, SHA-256 fingerprint (compare it with the one your browser shows): %s",
 			cfg.AdminCertFile, admin.Fingerprint(cert))
 	}
@@ -300,7 +300,7 @@ func startAdmin(cfg *ServerConfig, st *store.Store, halls admin.Live, errc chan<
 	if host == "" || !local {
 		host = "<address of this server>"
 	}
-	log.Printf("Admin page (xvserv-admin): %s://%s/", scheme, net.JoinHostPort(host, strconv.Itoa(cfg.AdminPort)))
+	log.Printf("Admin page (xvserv-admin): %s://%s/ (%s)", scheme, net.JoinHostPort(host, strconv.Itoa(cfg.AdminPort)), reach)
 	if pw != "" {
 		log.Printf("Admin password (shown once; \"xvserver admin-password\" makes a new one): %s", pw)
 	}
