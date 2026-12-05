@@ -212,12 +212,32 @@ Headers:
 | 0x9001 | C→S | `u64 cid \| u8 token[16]` |
 | 0x9001 | S→C | none; `state` sets the client state |
 | 0x0000 | C→S | Entry |
-| 0x0000 | S→C | `Entry (receiver) \| u16 n \| Entry[n]` (n ≤ 100; the server keeps the closest avatars, else lists them by character id) |
+| 0x0000 | S→C | `Entry (receiver) \| u16 n \| Entry[n]` (n ≤ 100; the news of the other avatars, by character id, see below) |
 
 Entry (32 bytes): `u64 cid | u32 x | u32 y | u32 z | u16 pose | u16 equipmentVersion | u8 exParam[8]`.
 - the high byte of `y` holds the Hall area;
 - `exParam[3]` flags (read at `0x707e50`): 0x01 = present, 0x04 =
   hidden/loading, 0x08 = busy (in a party).
+
+What the game does with the entries of an answer (`0x707e50`):
+- an entry is shown, or updates the avatar the game has, if it is present,
+  not hidden, and in the same Hall area as the game's own avatar; any other
+  entry makes the game remove that avatar at once;
+- an avatar the answer has no entry for stays as it is: the game counts the
+  answers in a row without it and removes it at the 20th;
+- with more than 100 avatars to show from one answer, the game keeps the 100
+  closest to its own;
+- while its own avatar has the hidden flag, the game drops all the avatars at
+  each answer.
+
+So the server does not repeat the whole Hall in every answer. It remembers
+what each game shows and sends: the avatars that are new to it; those that
+changed, at most `rt_max_moving_avatars` per answer, the ones whose news are
+the oldest first; a reminder of each avatar that did not change every 12
+answers; and, once, an avatar that went to another area. Avatars that are
+hidden, gone, or beyond the 100 closest of the area are simply not sent any
+more. A game whose own avatar is hidden, or that is off the floor (state 6),
+gets no entry and is sent everything again afterwards.
 
 Server-driven states (`0x707e50`):
 - 1→2: the client sends an empty entry;

@@ -29,6 +29,10 @@ type Config struct {
 	// instead of waiting for their own next update. Remote avatars then lag
 	// up to one send interval of the game (200 ms) less.
 	PushInterval time.Duration
+	// MaxMoving is the number of avatars that moved an answer of the
+	// positions server carries at most; above it they take turns, the ones
+	// whose news are the oldest first (0 = no limit).
+	MaxMoving int
 	// Debug logs a line for each player entering the Hall; off, the
 	// servers keep no record of who plays when.
 	Debug bool
@@ -48,7 +52,7 @@ type Servers struct {
 // New creates the Hall servers of world.
 func New(world *hall.Hall, cfg Config) *Servers {
 	s := &Servers{world: world, rt: newServer("RT", cfg, cfg.RTTrace), nrt: newServer("NRT", cfg, cfg.NRTTrace)}
-	positions := newRTHandler(s.rt, world, cfg.PushInterval)
+	positions := newRTHandler(s.rt, world, cfg)
 	s.rt.handler = positions
 	s.nrtH = newNRTHandler(s.nrt, world, positions)
 	s.nrt.handler = s.nrtH

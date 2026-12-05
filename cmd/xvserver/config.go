@@ -50,6 +50,9 @@ type ServerConfig struct {
 	// Server-side push of Hall positions (ms, 0 = off). See
 	// hallserver.Config.PushInterval.
 	RTPushIntervalMs int `json:"rt_push_interval_ms"`
+	// Avatars that moved carried by one answer of the positions server at
+	// most (0 = no limit). See hallserver.Config.MaxMoving.
+	RTMaxMovingAvatars int `json:"rt_max_moving_avatars"`
 	// PatrolRewards are the rewards of an avatar lent to other players while
 	// its owner is away ("auto patrol"); absent = defaults.
 	PatrolRewards *api.PatrolRewards `json:"patrol_rewards,omitempty"`
@@ -98,7 +101,7 @@ func defaultServerConfig() ServerConfig {
 		}},
 		RequireSteamTicket: true,
 		MaxConnsPerIP:      32,
-		RTPushIntervalMs:   100,
+		RTMaxMovingAvatars: 25,
 		AdminPort:          DefaultAdminPort,
 		AdminAllowedIPs:    []string{"0.0.0.0"},
 		AdminPasswordFile:  "xvserver-admin.hash",
@@ -151,6 +154,9 @@ func checkConfig(cfg *ServerConfig) error {
 	}
 	if cfg.RTPushIntervalMs < 0 {
 		cfg.RTPushIntervalMs = 0
+	}
+	if cfg.RTMaxMovingAvatars < 0 {
+		cfg.RTMaxMovingAvatars = 0
 	}
 	if cfg.AdminPort < 0 || cfg.AdminPort > 65535 {
 		return fmt.Errorf("invalid admin_port %d", cfg.AdminPort)
