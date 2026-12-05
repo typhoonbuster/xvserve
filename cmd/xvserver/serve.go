@@ -264,13 +264,17 @@ func newHTTPServer(h http.Handler, debug bool) *http.Server {
 	return srv
 }
 
-// startAdmin starts the administration page, for this machine and private
-// networks only (admin.PrivateOnly): plain HTTP when it listens on this
-// machine alone, HTTPS with a certificate of its own otherwise.
+// startAdmin starts the administration page, for the clients of
+// admin_allowed_ips: plain HTTP when it listens on this machine alone, HTTPS
+// with a certificate of its own otherwise.
 func startAdmin(cfg *ServerConfig, st *store.Store, halls admin.Live, errc chan<- error) error {
 	pw, err := admin.EnsurePassword(cfg.AdminPasswordFile)
 	if err != nil {
 		return fmt.Errorf("admin password: %w", err)
+	}
+	allowed, err := admin.ParseAllowed(cfg.AdminAllowedIPs)
+	if err != nil {
+		return fmt.Errorf("admin_allowed_ips: %w", err)
 	}
 	local := admin.IsLoopback(cfg.AdminListen)
 	ln, err := net.Listen("tcp", net.JoinHostPort(cfg.AdminListen, strconv.Itoa(cfg.AdminPort)))
@@ -278,15 +282,15 @@ func startAdmin(cfg *ServerConfig, st *store.Store, halls admin.Live, errc chan<
 		log.Printf("ERROR: cannot listen for the admin page on port %d: %v", cfg.AdminPort, err)
 		return nil
 	}
-	ln = limit.Listener(admin.PrivateOnly(ln), maxAdminConns, maxAdminConnsPerAddress)
+	ln = limit.Listener(allowed.Listener(ln), maxAdminConns, maxAdminConnsPerAddress)
 	h := admin.New(admin.Config{Halls: cfg.Halls, News: cfg.News, PasswordFile: cfg.AdminPasswordFile,
 		Loopback: local}, st, halls)
 	srv := newHTTPServer(h, cfg.Debug)
-	scheme, reach := "http", "this machine only"
+	scheme := "http"
 	if local {
 		go func() { errc <- srv.Serve(ln) }()
 	} else {
-		scheme, reach = "https", "this machine and private networks only"
+		scheme = "https"
 		cert, err := admin.LoadOrCreateCert(cfg.AdminCertFile, cfg.AdminKeyFile, adminHosts(cfg))
 		if err != nil {
 			return fmt.Errorf("admin certificate: %w", err)
@@ -299,6 +303,13 @@ func startAdmin(cfg *ServerConfig, st *store.Store, halls admin.Live, errc chan<
 	host := cfg.AdminListen
 	if host == "" || !local {
 		host = "<address of this server>"
+	}
+	reach := "open to every address"
+	switch {
+	case !allowed.Everyone():
+		reach = "only for the addresses of admin_allowed_ips"
+	case local:
+		reach = "this machine only"
 	}
 	log.Printf("Admin page (xvserv-admin): %s://%s/ (%s)", scheme, net.JoinHostPort(host, strconv.Itoa(cfg.AdminPort)), reach)
 	if pw != "" {

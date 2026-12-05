@@ -6,26 +6,58 @@ import (
 	"testing"
 )
 
-func TestOnPrivateNetwork(t *testing.T) {
-	for client, want := range map[string]bool{
-		// this machine
-		"127.0.0.1:50000": true, "127.8.9.10:50000": true, "[::1]:50000": true,
-		// private networks
-		"10.1.2.3:50000": true, "172.16.0.1:50000": true, "172.31.255.254:50000": true,
-		"192.168.1.20:50000": true, "[fd12:3456:789a::1]:50000": true,
-		"[::ffff:192.168.1.20]:50000": true,
-		// link-local addresses
-		"169.254.10.20:50000": true, "[fe80::1%eth0]:50000": true,
-		// the Internet, and the ranges next to the private ones
-		"203.0.113.7:50000": false, "198.51.100.8:50000": false, "[2001:db8::1]:50000": false,
-		"[::ffff:203.0.113.7]:50000": false, "9.255.255.255:50000": false, "11.0.0.1:50000": false,
-		"172.15.255.255:50000": false, "172.32.0.1:50000": false, "192.169.0.1:50000": false,
-		"100.64.0.1:50000": false, "[fe00::1]:50000": false,
-		// not the address of a client
-		"": false, "localhost:50000": false, "10.1.2.3": false, "@": false,
+func TestAllowed(t *testing.T) {
+	clients := []string{
+		"127.0.0.1:50000", "[::1]:50000", "192.168.1.20:50000", "192.168.1.21:50000",
+		"[::ffff:192.168.1.20]:50000", "10.1.2.3:50000", "203.0.113.7:50000",
+		"[2001:db8::5]:50000", "[2001:db8:0:1::9]:50000", "[fe80::1%eth0]:50000",
+	}
+	for _, tc := range []struct {
+		list    []string
+		allowed []string // of clients; nil = every one of them
+	}{
+		{list: []string{"0.0.0.0"}},
+		{list: []string{"::"}},
+		{list: []string{"0.0.0.0/0"}},
+		{list: []string{"192.168.1.20", "0.0.0.0"}},
+		{list: []string{"192.168.1.20"}, allowed: []string{"192.168.1.20:50000", "[::ffff:192.168.1.20]:50000"}},
+		{list: []string{" 192.168.1.0/24 ", "127.0.0.1"},
+			allowed: []string{"127.0.0.1:50000", "192.168.1.20:50000", "192.168.1.21:50000", "[::ffff:192.168.1.20]:50000"}},
+		// A network written with one of its addresses is that network.
+		{list: []string{"10.1.2.99/8"}, allowed: []string{"10.1.2.3:50000"}},
+		{list: []string{"2001:db8::5", "::1"}, allowed: []string{"[::1]:50000", "[2001:db8::5]:50000"}},
+		{list: []string{"2001:db8::/32"}, allowed: []string{"[2001:db8::5]:50000", "[2001:db8:0:1::9]:50000"}},
+		{list: []string{"fe80::/10"}, allowed: []string{"[fe80::1%eth0]:50000"}},
+		{list: []string{"::ffff:203.0.113.7"}, allowed: []string{"203.0.113.7:50000"}},
 	} {
-		if got := OnPrivateNetwork(client); got != want {
-			t.Errorf("OnPrivateNetwork(%q) = %v, want %v", client, got, want)
+		a, err := ParseAllowed(tc.list)
+		if err != nil {
+			t.Errorf("ParseAllowed(%q): %v", tc.list, err)
+			continue
+		}
+		if a.Everyone() != (tc.allowed == nil) {
+			t.Errorf("%q: Everyone() = %v", tc.list, a.Everyone())
+		}
+		want := map[string]bool{}
+		for _, c := range tc.allowed {
+			want[c] = true
+		}
+		for _, c := range clients {
+			if got := a.Allows(c); got != (tc.allowed == nil || want[c]) {
+				t.Errorf("%q: Allows(%q) = %v", tc.list, c, got)
+			}
+		}
+		// What is not the address of a client is only let in with everyone.
+		for _, c := range []string{"", "192.168.1.20", "localhost:50000"} {
+			if a.Allows(c) != a.Everyone() {
+				t.Errorf("%q: Allows(%q) = %v", tc.list, c, a.Allows(c))
+			}
+		}
+	}
+	for _, list := range [][]string{nil, {}, {""}, {"localhost"}, {"192.168.1"}, {"192.168.1.0/33"},
+		{"192.168.1.20", "home.example"}, {"192.168.1.20:32350"}} {
+		if _, err := ParseAllowed(list); err == nil {
+			t.Errorf("ParseAllowed(%q): accepted", list)
 		}
 	}
 }
@@ -59,15 +91,21 @@ type fakeAddr string
 func (a fakeAddr) Network() string { return "tcp" }
 func (a fakeAddr) String() string  { return string(a) }
 
-// Clients from the Internet are turned away at once; the others get through
-// untouched.
-func TestPrivateOnly(t *testing.T) {
-	internet := &fakeConn{client: "203.0.113.7:50000"}
-	network := &fakeConn{client: "192.168.1.20:50000"}
-	internet6 := &fakeConn{client: "[2001:db8::1]:50000"}
+// Clients that are not allowed are turned away at once; the others get
+// through untouched.
+func TestAllowedListener(t *testing.T) {
+	stranger := &fakeConn{client: "203.0.113.7:50000"}
+	listed := &fakeConn{client: "192.168.1.20:50000"}
+	stranger6 := &fakeConn{client: "[2001:db8::1]:50000"}
 	machine := &fakeConn{client: "127.0.0.1:50000"}
-	ln := PrivateOnly(&fakeListener{clients: []*fakeConn{internet, network, internet6, machine}})
-	for _, want := range []*fakeConn{network, machine} {
+	everyone := []*fakeConn{stranger, listed, stranger6, machine}
+
+	a, err := ParseAllowed([]string{"192.168.1.0/24", "127.0.0.1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln := a.Listener(&fakeListener{clients: everyone})
+	for _, want := range []*fakeConn{listed, machine} {
 		conn, err := ln.Accept()
 		if err != nil || conn != net.Conn(want) {
 			t.Fatalf("accepted %v, %v; want the client at %s", conn, err, want.client)
@@ -76,10 +114,17 @@ func TestPrivateOnly(t *testing.T) {
 	if _, err := ln.Accept(); !errors.Is(err, net.ErrClosed) {
 		t.Fatalf("after the last client: %v", err)
 	}
-	if !internet.closed || !internet6.closed {
-		t.Error("a client from the Internet was not turned away")
+	if !stranger.closed || !stranger6.closed {
+		t.Error("a client that is not allowed was not turned away")
 	}
-	if network.closed || machine.closed {
-		t.Error("an accepted client was closed")
+	if listed.closed || machine.closed {
+		t.Error("an allowed client was closed")
+	}
+
+	// With every address allowed, the listener is left as it is.
+	a, _ = ParseAllowed([]string{"0.0.0.0"})
+	inner := &fakeListener{clients: everyone}
+	if ln := a.Listener(inner); ln != net.Listener(inner) {
+		t.Error("every address allowed: the listener was wrapped")
 	}
 }

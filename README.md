@@ -120,9 +120,8 @@ administration password (`xvserver-admin.hash`) are created next to it.
 Keep these files, `xvserver-data.json` and its `.bak` copy to yourself.
 
 Ports (TCP): **32346** (HTTPS API), **32348** (Hall, real-time), **32349**
-(Hall, non real-time), and **32350** for the administration page, which
-never answers the Internet (see below). None of them needs administrator
-rights.
+(Hall, non real-time), and **32350** for the administration page (see
+below). None of them needs administrator rights.
 
 ### 3. Give xvredirect to every player
 
@@ -175,19 +174,21 @@ console, once (only a hash of it is kept, in `xvserver-admin.hash`);
 sessions. A session ends after 30 minutes without the page open, after 12
 hours at most, and at the log-out.
 
-The page only answers the server machine and the private networks it is on
-(a home or office network: addresses in 10.x.x.x, 172.16-31.x.x and
-192.168.x.x, their IPv6 counterparts fc00::/7, and link-local addresses). A
-client from the Internet is turned away as soon as it connects, whatever
-the firewall lets through. To use the page over the Internet, go through an
-SSH tunnel (`ssh -L 32350:127.0.0.1:32350 server`, then
-<https://127.0.0.1:32350/>).
+By default any address can reach the page, behind its password. Players
+never need its port: keep it closed in the firewall, or say who may reach
+the page with `admin_allowed_ips`, a list of IP addresses and networks:
 
-The server judges a client by the address it connects from. Where something
-else connects in the clients' place (a reverse proxy, or a container network
-that hides the addresses of the clients), every client looks like one of a
-private network: there, open the port of the page to the right machines only
-(for a container, publish it on the machine's own address: `127.0.0.1:32350`).
+```json
+"admin_allowed_ips": ["127.0.0.1", "192.168.1.0/24", "203.0.113.50"]
+```
+
+Only the clients of these addresses then reach the page: any other is turned
+away as soon as it connects. `"0.0.0.0"` (default) stands for every address.
+The server machine itself is only allowed if the list has `127.0.0.1`. The
+server judges a client by the address it connects from: behind a reverse
+proxy, or in a container whose network hides the addresses of the clients,
+that is the address of the proxy or of the container's gateway, for every
+client.
 
 The page is served over HTTPS with a certificate of its own
 (`admin_cert_file` / `admin_key_file`), created self-signed at first start:
@@ -196,7 +197,8 @@ certificate at each start, to compare with the one the browser shows before
 accepting it. A certificate from an authority can be put in the same two
 files instead. With `"admin_listen": "127.0.0.1"` the page listens on the
 server machine alone, and is served there over plain HTTP
-(<http://127.0.0.1:32350/>).
+(<http://127.0.0.1:32350/>); to use it from another machine, go through an
+SSH tunnel (`ssh -L 32350:127.0.0.1:32350 server`).
 
 The page shows:
 
@@ -250,7 +252,8 @@ the address of its own `xvredirect.ini`: there is nothing else to configure.
 | `trace_packets` | false | troubleshooting: dump every Hall packet, chat included, to `rt.log` / `nrt.log` (large files) |
 | `patrol_rewards` | see below | rewards of an avatar lent to other players ("auto patrol") |
 | `admin_port` | 32350 | administration page (0 = off) |
-| `admin_listen` | `""` | address the administration page listens on (empty = all interfaces), over HTTPS; `127.0.0.1` = this machine alone, over plain HTTP. Whatever the address, the page never answers the Internet |
+| `admin_listen` | `""` | address the administration page listens on (empty = all interfaces), over HTTPS; `127.0.0.1` = this machine alone, over plain HTTP |
+| `admin_allowed_ips` | `["0.0.0.0"]` | IP addresses and networks (`192.168.1.0/24`) whose clients may reach the administration page; `0.0.0.0` = every address |
 | `admin_password_file` | `xvserver-admin.hash` | hash of the administration password |
 | `admin_cert_file` / `admin_key_file` | `xvserver-admin-cert.pem` / `xvserver-admin-key.pem` | certificate of the administration page when it is served over HTTPS (self-signed, created when needed) |
 
@@ -336,13 +339,14 @@ through this server.
   invitation at a time, never for a player already in a party, and not
   again right after a refusal). Only the host of a battle room gives its
   Steam lobby.
-- **Administration page**: only for this machine and private networks
-  (a client from the Internet is turned away when it connects), random
-  password (only its hash is kept), sessions whose token the page keeps for
-  its tab and sends in a header (no cookie: a browser sends cookies to every
-  port of a machine), closed after 30 minutes without use and 12 hours at
-  most, changes only through JSON requests from the page itself, at most 5
-  log-in attempts per minute and per address, checked one at a time. It is
+- **Administration page**: reachable by the addresses of
+  `admin_allowed_ips` only (every address by default; a client of any other
+  is turned away when it connects), random password (only its hash is
+  kept), sessions whose token the page keeps for its tab and sends in a
+  header (no cookie: a browser sends cookies to every port of a machine),
+  closed after 30 minutes without use and 12 hours at most, changes only
+  through JSON requests from the page itself, at most 5 log-in attempts per
+  minute and per address, checked one at a time. It is
   served over HTTPS with a certificate of its own, not the one of the game
   API; when it listens on this machine alone, over plain HTTP, requests
   naming another host are refused (no DNS rebinding). It never shows Steam

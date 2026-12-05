@@ -53,17 +53,18 @@ type ServerConfig struct {
 	// PatrolRewards are the rewards of an avatar lent to other players while
 	// its owner is away ("auto patrol"); absent = defaults.
 	PatrolRewards *api.PatrolRewards `json:"patrol_rewards,omitempty"`
-	// Administration page xvserv-admin (0 = off). It only answers this
-	// machine and private networks, never the Internet. It listens on
-	// AdminListen ("" = all interfaces, the default) and is served over
-	// HTTPS, with the certificate of AdminCertFile / AdminKeyFile (created
-	// self-signed when missing); on an address of this machine alone
-	// (127.0.0.1), over plain HTTP.
-	AdminPort         int    `json:"admin_port"`
-	AdminListen       string `json:"admin_listen"`
-	AdminPasswordFile string `json:"admin_password_file"` // hash of its password
-	AdminCertFile     string `json:"admin_cert_file"`
-	AdminKeyFile      string `json:"admin_key_file"`
+	// Administration page xvserv-admin (0 = off). It listens on AdminListen
+	// ("" = all interfaces, the default) and is served over HTTPS, with the
+	// certificate of AdminCertFile / AdminKeyFile (created self-signed when
+	// missing); on an address of this machine alone (127.0.0.1), over plain
+	// HTTP. AdminAllowedIPs are the clients that may reach it: IP addresses
+	// and networks ("192.168.1.0/24"); "0.0.0.0" (default) is every address.
+	AdminPort         int      `json:"admin_port"`
+	AdminListen       string   `json:"admin_listen"`
+	AdminAllowedIPs   []string `json:"admin_allowed_ips"`
+	AdminPasswordFile string   `json:"admin_password_file"` // hash of its password
+	AdminCertFile     string   `json:"admin_cert_file"`
+	AdminKeyFile      string   `json:"admin_key_file"`
 }
 
 // DefaultAPIPort is the HTTPS API port used by default by the server and
@@ -99,6 +100,7 @@ func defaultServerConfig() ServerConfig {
 		MaxConnsPerIP:      32,
 		RTPushIntervalMs:   100,
 		AdminPort:          DefaultAdminPort,
+		AdminAllowedIPs:    []string{"0.0.0.0"},
 		AdminPasswordFile:  "xvserver-admin.hash",
 		AdminCertFile:      "xvserver-admin-cert.pem",
 		AdminKeyFile:       "xvserver-admin-key.pem",
@@ -152,6 +154,11 @@ func checkConfig(cfg *ServerConfig) error {
 	}
 	if cfg.AdminPort < 0 || cfg.AdminPort > 65535 {
 		return fmt.Errorf("invalid admin_port %d", cfg.AdminPort)
+	}
+	if cfg.AdminPort > 0 {
+		if _, err := admin.ParseAllowed(cfg.AdminAllowedIPs); err != nil {
+			return fmt.Errorf("admin_allowed_ips: %w", err)
+		}
 	}
 	if cfg.AdminPort > 0 && cfg.AdminPasswordFile == "" {
 		return fmt.Errorf("admin_password_file is needed with admin_port")

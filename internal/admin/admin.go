@@ -6,9 +6,9 @@
 // an account code made up from the Steam id (store.Code), never the Steam id
 // itself, an address or a chat message.
 //
-// Security: the page only answers this machine and private networks, never
-// the Internet (clients.go); a random password (only its hash is kept);
-// sessions in memory,
+// Security: only the clients of admin_allowed_ips reach the page, every
+// address by default (clients.go); a random password (only its hash is
+// kept); sessions in memory,
 // whose token the page keeps for its browser tab and sends in a header (not
 // a cookie: a browser sends the cookies of a machine to every port of it, so
 // any other local web server would get the session); changes only through
