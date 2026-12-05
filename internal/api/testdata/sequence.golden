@@ -1,0 +1,289 @@
+[
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "getlobbylist",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"58"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"area": [
+				{
+					"aid": 1,
+					"maxUser": 4,
+					"numUser": 1
+				}
+			],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "update_playrecord",
+		"request": "POST /BirdLoginServer/update_playrecord",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_training_result",
+		"request": "GET /BirdLoginServer/get_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "clear_training_result",
+		"request": "GET /BirdLoginServer/clear_training_result/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "updatecharacter",
+		"request": "POST /BirdLoginServer/updatecharacter/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "enterlobby",
+		"request": "GET /BirdLoginServer/enterlobby/0/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"253"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628032,
+			"nrt_host": "login.example",
+			"nrt_key": "00112233445566778899aabbccddeeff",
+			"nrt_port": 32349,
+			"result": "OK",
+			"rt_host": "login.example",
+			"rt_key": "00112233445566778899aabbccddeeff",
+			"rt_port": 32348,
+			"token": "\u003crandom 32 hex digits\u003e"
+		}
+	},
+	{
+		"step": "get_playrecords",
+		"request": "POST /BirdLoginServer/get_playrecords",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"219"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "d700010000010000000100000500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000002000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7fffffff7f0000000031f8"
+	},
+	{
+		"step": "get_winner_list",
+		"request": "GET /BirdLoginServer/get_winner_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"28"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"winners": []
+		}
+	},
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 7,
+			"uid": 1
+		}
+	},
+	{
+		"step": "solo: get_cid",
+		"request": "GET /BirdLoginServer/get_cid/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628032,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "solo: get_favorite_list",
+		"request": "GET /BirdLoginServer/get_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "solo: get_item_box_status",
+		"request": "GET /BirdLoginServer/get_item_box_status",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "solo: get_information",
+		"request": "GET /BirdLoginServer/get_information",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"32"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"information": [],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "solo: get_event_list",
+		"request": "GET /BirdLoginServer/get_event_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"25"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"list": [],
+			"result": "OK"
+		}
+	},
+	{
+		"step": "solo: get_system_message",
+		"request": "GET /BirdLoginServer/get_system_message/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"date": 0,
+			"message": "",
+			"result": "OK"
+		}
+	}
+]

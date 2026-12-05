@@ -1,0 +1,615 @@
+[
+	{
+		"step": "authorize: game body, trailing comma",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "authorize: same account again",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "session replaced by the new log-in",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: ticket of another account",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: expired ticket",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: ticket of another game",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: no ticket",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: ticket not hex",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: invalid username",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: body not JSON",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: empty body",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "authorize: long region",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 2
+		}
+	},
+	{
+		"step": "authorize with GET",
+		"request": "GET /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 3
+		}
+	},
+	{
+		"step": "request_logout without a session",
+		"request": "POST /BirdLoginServer/request_logout",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "request_logout with a session",
+		"request": "POST /BirdLoginServer/request_logout",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "session still valid after request_logout",
+		"request": "GET /BirdLoginServer/get_cid/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628032,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "getlobbylist without a session",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "unknown token",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "token in capitals",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "not an OAuth header",
+		"request": "GET /BirdLoginServer/getlobbylist",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "unknown endpoint",
+		"request": "GET /BirdLoginServer/get_new_thing/1099511628288/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "unknown endpoint with a session",
+		"request": "POST /BirdLoginServer/get_new_thing",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "empty path",
+		"request": "GET /",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "endpoint after other path segments",
+		"request": "GET /some/prefix/get_cid/2",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628034,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "first segment naming an endpoint",
+		"request": "GET /BirdLoginServer/get_cid/getlobbylist",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628032,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_cid/3",
+		"request": "GET /BirdLoginServer/get_cid/3",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628035,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_cid without a slot",
+		"request": "GET /BirdLoginServer/get_cid",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628032,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_cid/300",
+		"request": "GET /BirdLoginServer/get_cid/300",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628076,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_cid/-1",
+		"request": "GET /BirdLoginServer/get_cid/-1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"35"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"cid": 1099511628287,
+			"result": "OK"
+		}
+	},
+	{
+		"step": "upload_kpi",
+		"request": "POST /BirdLoginServer/upload_kpi",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "upload_kpi without a session",
+		"request": "POST /BirdLoginServer/upload_kpi",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "update_player_history",
+		"request": "POST /BirdLoginServer/update_player_history",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "request too large",
+		"request": "POST /BirdLoginServer/update_playrecord",
+		"status": 413,
+		"headers": {
+			"Content-Type": [
+				"text/plain; charset=utf-8"
+			],
+			"X-Content-Type-Options": [
+				"nosniff"
+			]
+		},
+		"text": "request too large\n"
+	},
+	{
+		"step": "largest request",
+		"request": "POST /BirdLoginServer/update_playrecord",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "21st log-in from one address within a minute",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 429,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "log-in from another address",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 401,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	}
+]

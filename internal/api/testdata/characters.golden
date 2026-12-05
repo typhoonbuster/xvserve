@@ -1,0 +1,316 @@
+[
+	{
+		"step": "log-in alice",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 1
+		}
+	},
+	{
+		"step": "log-in bob",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 2
+		}
+	},
+	{
+		"step": "log-in carol",
+		"request": "POST /BirdLoginServer/authorize",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"37"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			],
+			"oauth_token": [
+				"\u003crandom 32 hex digits\u003e"
+			],
+			"oauth_token_secret": [
+				"\u003crandom 32 hex digits\u003e"
+			]
+		},
+		"json": {
+			"result": "OK",
+			"storageID": 0,
+			"uid": 3
+		}
+	},
+	{
+		"step": "updatecharacter",
+		"request": "POST /BirdLoginServer/updatecharacter/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "updatecharacter: slot 16",
+		"request": "POST /BirdLoginServer/updatecharacter/16",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "updatecharacter: slot -1",
+		"request": "POST /BirdLoginServer/updatecharacter/-1",
+		"status": 400,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "NG"
+		}
+	},
+	{
+		"step": "updatecharacter: slot not a number",
+		"request": "POST /BirdLoginServer/updatecharacter/x",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "updatecharacter: long name, no race",
+		"request": "POST /BirdLoginServer/updatecharacter/1",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "updatecharacter: body not JSON",
+		"request": "POST /BirdLoginServer/updatecharacter/2",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "updatecharacter",
+		"request": "POST /BirdLoginServer/updatecharacter/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "updatecharacter keeps the Hall record",
+		"request": "POST /BirdLoginServer/updatecharacter/0",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_character_names",
+		"request": "POST /BirdLoginServer/get_character_names",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"126"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "7a0005000001000000010000416c6963650000000000000000000000010100000001000041206e616d65206c6f6e6765722074680201000000010000000000000000000000000000000000000002000000010000426f626279000000000000000000000000030000000100004361726f6c000000000000000000000088f4"
+	},
+	{
+		"step": "get_character_information",
+		"request": "POST /BirdLoginServer/get_character_information",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"112"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "6c000100000200000001000003426f62000000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a042a5af1e2"
+	},
+	{
+		"step": "get_character_owner_information: not a partner",
+		"request": "POST /BirdLoginServer/get_character_owner_information",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "append_to_favorite_list",
+		"request": "POST /BirdLoginServer/append_to_favorite_list",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"15"
+			],
+			"Content-Type": [
+				"application/json; charset=utf-8"
+			]
+		},
+		"json": {
+			"result": "OK"
+		}
+	},
+	{
+		"step": "get_character_owner_information: a favourite",
+		"request": "POST /BirdLoginServer/get_character_owner_information",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"30"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "1a000100000200000001000030313130303030313030303030303032f6fc"
+	},
+	{
+		"step": "get_character_names: 33 ids",
+		"request": "POST /BirdLoginServer/get_character_names",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"774"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "020320000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f62627900000000000000000000000002000000010000426f6262790000000000000000000000bfc1"
+	},
+	{
+		"step": "get_character_names: empty body",
+		"request": "POST /BirdLoginServer/get_character_names",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	},
+	{
+		"step": "get_character_information: ids not numbers",
+		"request": "POST /BirdLoginServer/get_character_information",
+		"status": 200,
+		"headers": {
+			"Content-Length": [
+				"6"
+			],
+			"Content-Type": [
+				"application/octet-stream"
+			]
+		},
+		"binary": "02000000ffff"
+	}
+]

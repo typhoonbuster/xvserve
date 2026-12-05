@@ -1,0 +1,25 @@
+# build outputs
+/bin/
+/dist/
+/xvserver
+
+# development helpers, kept out of the repository
+/tools/
+
+# local server state (contains Steam IDs, keys, logs)
+xvserver.json
+xvserver-data.json*
+xvserver-cert.pem
+xvserver-key.pem
+xvserver-admin.hash*
+xvserver-admin-cert.pem
+xvserver-admin-key.pem
+logs/
+
+# game files and reverse-engineering workspaces must never be committed
+*.cpk
+*.exe
+*.dll
+/re/
+*.gpr
+*.rep/
