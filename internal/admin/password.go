@@ -91,7 +91,7 @@ func EnsurePassword(path string) (string, error) {
 }
 
 // passwordFile reads the hash file again when it changes, so that a new
-// password ("xvserver admin-password") applies without a restart.
+// password ("xvserve admin-password") applies without a restart.
 type passwordFile struct {
 	path string
 	mu   sync.Mutex

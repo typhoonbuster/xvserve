@@ -1,6 +1,6 @@
 # Dragon Ball Xenoverse (PC) online protocol — interoperability notes
 
-Notes gathered while writing xvserver, for interoperability purposes only.
+Notes gathered while writing xvserve, for interoperability purposes only.
 They describe observable behaviour and data formats; no game code or data is
 reproduced. Function addresses refer to the Steam build 1.08.00 of the
 executable (image base 0x400000) and are given as landmarks for researchers

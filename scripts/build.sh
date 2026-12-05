@@ -37,8 +37,8 @@ fi
 rm -rf dist
 mkdir -p dist/linux dist/windows dist/client
 export CGO_ENABLED=0
-GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/linux/xvserver ./cmd/xvserver
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/windows/xvserver.exe ./cmd/xvserver
+GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/linux/xvserve ./cmd/xvserver
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/windows/xvserve.exe ./cmd/xvserver
 cp scripts/launchers/start-server.sh dist/linux/
 chmod +x dist/linux/start-server.sh
 sed 's/$/\r/' scripts/launchers/start-server.bat >dist/windows/start-server.bat
