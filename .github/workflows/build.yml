@@ -4,6 +4,8 @@
 #   xvserver-windows-amd64       the server for Windows and its launcher
 #   xvredirect                   dinput8.dll and xvredirect.ini, set to a
 #                                server on 127.0.0.1 (players edit the file)
+# and build the container image of the server (Dockerfile), published from
+# the master branch as ghcr.io/<owner>/<repository>:latest.
 name: Build
 
 on:
@@ -61,3 +63,37 @@ jobs:
           name: xvredirect
           path: dist/client/
           if-no-files-found: error
+
+  image:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # to publish the image
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # ${IMAGE,,}: the name of an image is in lower case.
+      - name: Build the image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "${IMAGE,,}:latest" .
+
+      - name: Check that the image starts
+        run: |
+          docker run --detach --name xvserver --publish 127.0.0.1:32346:32346 "${IMAGE,,}:latest"
+          curl --insecure --silent --show-error --fail --output /dev/null \
+            --retry 20 --retry-delay 1 --retry-all-errors https://127.0.0.1:32346/
+          docker stop xvserver
+
+      - name: Publish the image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "${IMAGE,,}:latest"

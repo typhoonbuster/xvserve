@@ -164,6 +164,46 @@ Start the game, pick your character, then choose the **multiplayer Hall**.
 Players connected to the same server see each other in the Hall (movements,
 poses, outfits, names, chat).
 
+## Docker
+
+The server is also published as a container image,
+`ghcr.io/typhoonbuster/xvserve` (Linux, x86-64; the server program alone),
+rebuilt at each change of the `master` branch. It replaces steps 1 and 2 for
+the server; players still need xvredirect (step 3).
+
+With Docker and its Compose plugin, put
+[`docker-compose.yml`](docker-compose.yml) in a folder of the server machine
+and run, from that folder:
+
+```bash
+docker compose up -d
+```
+
+Docker then keeps the server running, and starts it again with the machine.
+
+- The files of the server (`xvserver.json`, the certificates, the saved
+  state) are in the `data` folder next to `docker-compose.yml`. After a
+  change of `data/xvserver.json`: `docker compose restart`.
+- `docker compose logs` shows the console of the server. The administration
+  password of the first start stays readable there: replace it with
+  `docker compose exec xvserver /xvserver admin-password`, which shows the
+  new one to you alone.
+- To update: `docker compose pull`, then `docker compose up -d`.
+- The four ports are the same as without Docker. On Linux, a port published
+  by Docker is not filtered by firewalls such as ufw: to keep the
+  administration page to the server machine, publish its port as
+  `"127.0.0.1:32350:32350"` in `docker-compose.yml`.
+- Some installations of Docker hide the addresses of the clients from the
+  container (Docker Desktop on Windows and macOS, rootless Docker): the
+  server then sees every player, and every visitor of the administration
+  page, at one same address. There, raise `max_connections_per_ip` above
+  the number of players, and choose who reaches the administration page
+  with its published port, not with `admin_allowed_ips`. On Linux,
+  `network_mode: host` in place of `ports` gives the container the network
+  of the machine itself.
+
+To build the image yourself: `docker build -t xvserver .`
+
 ## Administration page (xvserv-admin)
 
 `xvserver serve` also serves an administration page at
@@ -505,4 +545,5 @@ Addresses in the game's code and other reverse-engineering notes are in
 | `internal/wire` | the codec between Go structs and the game's binary layouts |
 | `docs/PROTOCOL.md` | protocol notes |
 | `scripts/` | release build (server and xvredirect) and launchers |
-| `.github/workflows` | the same release build on GitHub, kept as artifacts of each run |
+| `.github/workflows` | the same release build on GitHub, kept as artifacts of each run, and the container image |
+| `Dockerfile`, `docker-compose.yml` | container image of the server, and an example to run it |

@@ -1,0 +1,14 @@
+# Run the server with Docker: "docker compose up -d" in the folder of this
+# file. The server keeps its files (xvserver.json, certificates, saved
+# state) in the "data" folder next to it. See README.md ("Docker").
+services:
+  xvserver:
+    image: ghcr.io/typhoonbuster/xvserve:latest
+    restart: unless-stopped
+    ports:
+      - "32346:32346" # HTTPS API
+      - "32348:32348" # Hall, real-time
+      - "32349:32349" # Hall, non real-time
+      - "32350:32350" # administration page ("127.0.0.1:32350:32350": this machine only)
+    volumes:
+      - ./data:/data
