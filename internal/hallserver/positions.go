@@ -12,8 +12,10 @@ import (
 
 // The RT server ("agent" in the game) relays the positions of the avatars
 // of a Hall. Each game sends its own avatar (cmd 0, an entry) about five
-// times a second and gets back its entry and the avatars of the other
-// players of its Hall: u16 n | entry[n], at most 100, the closest ones.
+// times a second and gets back its entry and news of the avatars of the
+// other players of its Hall: u16 n | entry[n], at most 100. The game keeps
+// the avatars it was given, so an answer only carries those that changed,
+// and now and then the others (hall.View).
 //
 // The "state" of the answers drives the game: 1 after the log-in; the game
 // then sends an empty entry, and the server answers 2; the game sends its
@@ -35,7 +37,7 @@ const (
 // exParam[8].
 //
 // The answers are encoded explicitly rather than with the wire codec: each
-// player gets up to 100 entries about 10 times a second, and the codec is
+// player gets up to 100 entries several times a second, and the codec is
 // 25 times slower here (BenchmarkPositionsCodec; TestPositionsCodec checks
 // that both give the same bytes). The entry a game sends is decoded with
 // the codec.
@@ -61,7 +63,7 @@ func parseEntry(b []byte) (hall.Avatar, bool) {
 }
 
 // appendPositions encodes the answer of the positions server: the
-// receiver's avatar, then u16 n | entry[n], the avatars it sees.
+// receiver's avatar, then u16 n | entry[n], the news of the other avatars.
 func appendPositions(b []byte, self hall.Avatar, others []hall.Avatar) []byte {
 	b = appendEntry(b, &self)
 	b = binary.LittleEndian.AppendUint16(b, uint16(len(others)))
@@ -83,12 +85,14 @@ type rtHandler struct {
 	srv          *server
 	Hall         *hall.Hall
 	pushInterval time.Duration // see Config.PushInterval
+	maxMoving    int           // see Config.MaxMoving
 	mu           sync.Mutex
 	peers        map[*Client]*rtPeer
 }
 
-func newRTHandler(s *server, world *hall.Hall, push time.Duration) *rtHandler {
-	return &rtHandler{srv: s, Hall: world, pushInterval: push, peers: map[*Client]*rtPeer{}}
+func newRTHandler(s *server, world *hall.Hall, cfg Config) *rtHandler {
+	return &rtHandler{srv: s, Hall: world, pushInterval: cfg.PushInterval, maxMoving: cfg.MaxMoving,
+		peers: map[*Client]*rtPeer{}}
 }
 
 // Name names a command in the packet trace.
@@ -154,17 +158,18 @@ func (h *rtHandler) OnPacket(c *Client, hd clientHeader, body []byte) {
 	}
 }
 
-// positions builds the answer for p: its avatar and those it sees.
+// positions builds the answer for p: its avatar and the news of the others.
+// A game off the floor of the Hall shows nobody: it gets its avatar alone.
 func (h *rtHandler) positions(p *rtPeer) []byte {
 	h.mu.Lock()
 	p.lastSent = h.srv.now()
 	state := p.state
 	h.mu.Unlock()
 	if state == rtStateActive && h.Hall.OnQuest(p.w.ID) {
-		state = rtStateAway
+		return serverPacket(rtStateAway, cmdPosition, 0, appendPositions(nil, h.Hall.LookAway(p.w), nil))
 	}
-	self, others := h.Hall.View(p.w)
-	return serverPacket(state, cmdPosition, 0, appendPositions(nil, self, others))
+	self, news := h.Hall.View(p.w, h.maxMoving)
+	return serverPacket(state, cmdPosition, 0, appendPositions(nil, self, news))
 }
 
 // refresh sends its positions to the game of a character now, with the
@@ -183,7 +188,7 @@ func (h *rtHandler) refresh(id game.CharacterID) {
 	}
 }
 
-// pushOthers sends fresh positions to the other players of the Hall of p,
+// pushOthers sends their news to the other players of the Hall of p now,
 // at most once per pushInterval each.
 func (h *rtHandler) pushOthers(p *rtPeer) {
 	now := h.srv.now()

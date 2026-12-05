@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 	"time"
 
@@ -678,11 +679,11 @@ func TestPositions(t *testing.T) {
 	other, _ := h.Walk(50, 2, nil)
 	h.Move(other, &Avatar{X: 100, Z: 100}, true)
 	h.Move(w, &Avatar{X: 100, Z: 100}, false)
-	if self, others := h.View(w); self.ID != 1 || others != nil {
+	if self, others := h.View(w, 0); self.ID != 1 || others != nil {
 		t.Fatalf("before entering the Hall: %+v %v", self, others)
 	}
 	h.Move(w, nil, true)
-	_, others := h.View(w)
+	_, others := h.View(w, 0)
 	if len(others) != 2 || others[0].ID != 10 || others[1].ID != 20 || others[0].Flags != avatarPresent {
 		t.Fatalf("by id, present, without the hidden ones: %+v", others)
 	}
@@ -711,11 +712,192 @@ func TestPositions(t *testing.T) {
 	}
 	near(10, 130, 100, 0)
 
-	// More than 100: the closest, by id when as close.
+	// More than 100: the closest, by id when as close. Avatar 10 is one of
+	// them, and the game has it already.
 	for i := 0; i < MaxSeen+2; i++ {
 		near(game.CharacterID(1000+i), 100+int32(MaxSeen+2-i), 100, 0)
 	}
-	if _, others := h.View(w); len(others) != MaxSeen || others[0].ID != 1101 || others[MaxSeen-1].ID != 1003 {
-		t.Fatalf("closest: %d %d %d", len(others), others[0].ID, others[MaxSeen-1].ID)
+	if _, others := h.View(w, 0); len(others) != MaxSeen-1 || others[0].ID != 1003 || others[MaxSeen-2].ID != 1101 {
+		t.Fatalf("closest: %d %d %d", len(others), others[0].ID, others[len(others)-1].ID)
+	}
+}
+
+// TestPositionsNews: an answer carries what the game does not have yet.
+func TestPositionsNews(t *testing.T) {
+	const area1, area2 = 1 << 24, 2 << 24
+	h := newHall(t)
+	w, _ := h.Walk(1, 1, nil)
+	h.Move(w, &Avatar{X: 100, Y: area1, Z: 100}, true)
+	place := func(id game.CharacterID, x, y int32) *Walker {
+		o, _ := h.Walk(id, 1, nil)
+		h.Move(o, &Avatar{X: x, Y: y, Z: 100}, true)
+		return o
+	}
+	view := func(maxMoving int) []game.CharacterID {
+		_, news := h.View(w, maxMoving)
+		ids := []game.CharacterID{}
+		for _, a := range news {
+			ids = append(ids, a.ID)
+		}
+		return ids
+	}
+	expect := func(what string, got []game.CharacterID, want ...game.CharacterID) {
+		t.Helper()
+		if !slices.Equal(got, want) {
+			t.Fatalf("%s: got %v, want %v", what, got, want)
+		}
+	}
+
+	// Ids that are multiples of remindAfter: the first reminder comes one
+	// answer after the avatar, then every remindAfter answers.
+	a, b := place(12, 110, area1), place(24, 120, area1)
+	place(36, 130, area2)
+	expect("answer 1: the avatars of the area are new", view(0), 12, 24)
+	expect("answer 2: the spread reminders", view(0), 12, 24)
+	expect("answer 3: nothing new", view(0))
+	h.Move(b, &Avatar{X: 121, Y: area1, Z: 100}, true)
+	expect("answer 4: the one that moved", view(0), 24)
+	for n := 5; n <= 13; n++ {
+		expect("answers 5 to 13: nothing new", view(0))
+	}
+	expect("answer 14: the reminder of the one that stands still", view(0), 12)
+	expect("answer 15: nothing new", view(0))
+	expect("answer 16: the reminder of the other", view(0), 24)
+
+	// Another area: the avatar is given once more, and comes back as new.
+	h.Move(a, &Avatar{X: 110, Y: area2, Z: 100}, true)
+	_, news := h.View(w, 0)
+	if len(news) != 1 || news[0].ID != 12 || news[0].area() != 2 {
+		t.Fatalf("an avatar that left the area: %+v", news)
+	}
+	expect("gone to another area: nothing more", view(0))
+	h.Move(a, &Avatar{X: 110, Y: area1, Z: 100}, true)
+	expect("back in the area", view(0), 12)
+
+	// The game of w goes to the other area: it is told that the avatars
+	// it had are not there, and gets the ones that are.
+	h.Move(w, &Avatar{X: 100, Y: area2, Z: 100}, true)
+	expect("another area", view(0), 12, 24, 36)
+	h.Move(w, &Avatar{X: 100, Y: area1, Z: 100}, true)
+	expect("back", view(0), 12, 24, 36)
+
+	// A game whose avatar is hidden, or whose party is in a quest room,
+	// forgets the others: it gets them all again afterwards.
+	h.Move(w, &Avatar{X: 100, Y: area1, Z: 100, Flags: avatarHidden}, true)
+	expect("hidden", view(0))
+	h.Move(w, &Avatar{X: 100, Y: area1, Z: 100}, true)
+	expect("shown again", view(0), 12, 24)
+	if self := h.LookAway(w); self.ID != 1 || self.X != 100 {
+		t.Fatalf("LookAway: %+v", self)
+	}
+	expect("back on the floor", view(0), 12, 24)
+
+	// A hidden avatar and one that left are not given any more.
+	h.Move(a, &Avatar{X: 111, Y: area1, Z: 100, Flags: avatarHidden}, true)
+	h.StopWalking(b)
+	for n := 0; n < 2*forgetAfter; n++ {
+		expect("hidden or gone", view(0))
+	}
+	h.Move(a, &Avatar{X: 111, Y: area1, Z: 100}, true)
+	expect("shown again", view(0), 12)
+}
+
+// TestPositionsTurns: when too many avatars move at once they take turns,
+// the ones whose news are the oldest first.
+func TestPositionsTurns(t *testing.T) {
+	h := newHall(t)
+	w, _ := h.Walk(1, 1, nil)
+	h.Move(w, &Avatar{X: 100, Z: 100}, true)
+	var crowd []*Walker
+	step := func(x int32) {
+		for i, o := range crowd {
+			h.Move(o, &Avatar{X: x + int32(i), Z: 100}, true)
+		}
+	}
+	for i := 0; i < 30; i++ {
+		o, _ := h.Walk(game.CharacterID(remindAfter*(i+1)), 1, nil)
+		crowd = append(crowd, o)
+	}
+	step(200)
+	h.View(w, 25) // new
+	h.View(w, 25) // the spread reminders
+	ids := func(news []Avatar) (first, last game.CharacterID) {
+		return news[0].ID, news[len(news)-1].ID
+	}
+	step(300)
+	_, news := h.View(w, 25)
+	if first, last := ids(news); len(news) != 25 || first != remindAfter || last != 25*remindAfter {
+		t.Fatalf("first turn: %d avatars, %d to %d", len(news), first, last)
+	}
+	step(400)
+	_, news = h.View(w, 25)
+	if first, last := ids(news); len(news) != 25 || first != remindAfter || news[19].ID != 20*remindAfter ||
+		news[20].ID != 26*remindAfter || last != 30*remindAfter {
+		t.Fatalf("second turn: %d avatars, %d to %d: %+v", len(news), first, last, news)
+	}
+	for _, a := range news {
+		if a.X < 400 {
+			t.Fatalf("an old position: %+v", a)
+		}
+	}
+	step(500)
+	if _, news = h.View(w, 0); len(news) != 30 {
+		t.Fatalf("without a limit: %d avatars", len(news))
+	}
+	// A limit of one: an avatar never waits until the game would remove it.
+	waited := map[game.CharacterID]int{}
+	for n := 0; n < 5*forgetAfter; n++ {
+		step(600 + int32(n))
+		_, news = h.View(w, 1)
+		for _, o := range crowd {
+			waited[o.ID]++
+		}
+		for _, a := range news {
+			waited[a.ID] = 0
+		}
+		for id, answers := range waited {
+			if answers >= remindAfter {
+				t.Fatalf("limit of one: avatar %d waited for %d answers", id, answers)
+			}
+		}
+	}
+}
+
+// TestPositionsCrowdedAnswer: an answer never carries more than MaxSeen
+// avatars, the most a game takes.
+func TestPositionsCrowdedAnswer(t *testing.T) {
+	const area1, area2 = 1 << 24, 2 << 24
+	h := newHall(t)
+	w, _ := h.Walk(1, 1, nil)
+	h.Move(w, &Avatar{X: 100, Y: area1, Z: 100}, true)
+	for i := 0; i < MaxSeen; i++ {
+		o, _ := h.Walk(game.CharacterID(1000+i), 1, nil)
+		h.Move(o, &Avatar{X: 200, Y: area1, Z: 100}, true)
+		o, _ = h.Walk(game.CharacterID(2000+i), 1, nil)
+		h.Move(o, &Avatar{X: 200, Y: area2, Z: 100}, true)
+	}
+	if _, news := h.View(w, 25); len(news) != MaxSeen || news[0].ID != 1000 {
+		t.Fatalf("the avatars of the area: %d", len(news))
+	}
+	h.Move(w, &Avatar{X: 100, Y: area2, Z: 100}, true)
+	if _, news := h.View(w, 25); len(news) != MaxSeen || news[0].ID != 2000 {
+		t.Fatalf("the avatars of the other area first: %d, from %d", len(news), news[0].ID)
+	}
+	// Then the avatars that are not there any more, in the room the
+	// reminders leave.
+	left := 0
+	for n := 0; n < 3; n++ {
+		_, news := h.View(w, 25)
+		if len(news) > MaxSeen {
+			t.Fatalf("an answer of %d avatars", len(news))
+		}
+		for _, a := range news {
+			if a.area() == 1 {
+				left++
+			}
+		}
+	}
+	if left != MaxSeen {
+		t.Fatalf("the avatars that are not there any more: %d", left)
 	}
 }

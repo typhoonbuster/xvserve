@@ -62,7 +62,8 @@ func serve(cfg *ServerConfig) error {
 
 	world := hall.New(st, sessions)
 	hallCfg := hallserver.Config{Cipher: cipher, Sessions: sessions, MaxConnsPerIP: cfg.MaxConnsPerIP,
-		PushInterval: time.Duration(cfg.RTPushIntervalMs) * time.Millisecond, Debug: cfg.Debug}
+		PushInterval: time.Duration(cfg.RTPushIntervalMs) * time.Millisecond,
+		MaxMoving:    cfg.RTMaxMovingAvatars, Debug: cfg.Debug}
 	if cfg.TracePackets {
 		hallCfg.RTTrace, hallCfg.NRTTrace = logs.open("rt.log"), logs.open("nrt.log")
 	}

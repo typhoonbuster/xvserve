@@ -171,8 +171,24 @@ The server is also published as a container image,
 rebuilt at each change of the `master` branch. It replaces steps 1 and 2 for
 the server; players still need xvredirect (step 3).
 
-With Docker and its Compose plugin, put
-[`docker-compose.yml`](docker-compose.yml) in a folder of the server machine
+With Docker and its Compose plugin, put this
+[`docker-compose.yml`](docker-compose.yml) in a folder of the server
+machine:
+
+```yaml
+services:
+  xvserver:
+    image: ghcr.io/typhoonbuster/xvserve:latest
+    restart: unless-stopped
+    ports:
+      - "32346:32346" # HTTPS API
+      - "32348:32348" # Hall, real-time
+      - "32349:32349" # Hall, non real-time
+      - "32350:32350" # administration page ("127.0.0.1:32350:32350": this machine only)
+    volumes:
+      - ./data:/data
+```
+
 and run, from that folder:
 
 ```bash
@@ -181,28 +197,52 @@ docker compose up -d
 
 Docker then keeps the server running, and starts it again with the machine.
 
-- The files of the server (`xvserver.json`, the certificates, the saved
-  state) are in the `data` folder next to `docker-compose.yml`. After a
-  change of `data/xvserver.json`: `docker compose restart`.
 - `docker compose logs` shows the console of the server. The administration
   password of the first start stays readable there: replace it with
   `docker compose exec xvserver /xvserver admin-password`, which shows the
   new one to you alone.
 - To update: `docker compose pull`, then `docker compose up -d`.
-- The four ports are the same as without Docker. On Linux, a port published
-  by Docker is not filtered by firewalls such as ufw: to keep the
-  administration page to the server machine, publish its port as
-  `"127.0.0.1:32350:32350"` in `docker-compose.yml`.
-- Some installations of Docker hide the addresses of the clients from the
-  container (Docker Desktop on Windows and macOS, rootless Docker): the
+- To build the image yourself: `docker build -t xvserver .`
+
+### Configuration with the image
+
+The server in the container reads the same `xvserver.json` as anywhere else,
+with the same settings (see "Configuration" below). It keeps all its files
+in `/data`, which `docker-compose.yml` maps to the `data` folder next to it:
+at first start the server creates `data/xvserver.json` there, with the
+default settings, next to its certificates and its saved state. Change
+`data/xvserver.json`, then `docker compose restart`.
+
+What a container changes:
+
+- **Ports.** The server listens inside the container on the ports of
+  `xvserver.json`, and each line of `ports` opens one of them on the
+  machine (`"port of the machine:port in the container"`).
+  - `rt_port` and `nrt_port`: the server gives these two numbers to the
+    games, so the machine must use the same ones. To change one, change it
+    in `xvserver.json` and on both sides of its line in
+    `docker-compose.yml`.
+  - `https_port` and `admin_port`: the port of the machine can be another
+    one, by changing the left-hand number alone (`"8443:32346"`). Players
+    set the port of the machine as `port` in `xvredirect.ini`.
+- **Listening addresses.** Leave `listen` and `admin_listen` empty: inside a
+  container `127.0.0.1` is the container itself, and nothing outside it
+  reaches a server that listens there. To keep the administration page to
+  the server machine, publish its port as `"127.0.0.1:32350:32350"`
+  instead. On Linux, a port published by Docker is not filtered by
+  firewalls such as ufw.
+- **Addresses of the clients.** Some installations of Docker hide them from
+  the container (Docker Desktop on Windows and macOS, rootless Docker): the
   server then sees every player, and every visitor of the administration
   page, at one same address. There, raise `max_connections_per_ip` above
   the number of players, and choose who reaches the administration page
   with its published port, not with `admin_allowed_ips`. On Linux,
   `network_mode: host` in place of `ports` gives the container the network
-  of the machine itself.
-
-To build the image yourself: `docker build -t xvserver .`
+  of the machine itself: the ports and addresses are then those of
+  `xvserver.json`, as without Docker.
+- **Files.** Keep the names of the files as they are (`cert_file`,
+  `data_file`, `log_dir`...): they are in `/data`, the only folder that is
+  kept when the container is replaced.
 
 ## Administration page (xvserv-admin)
 
@@ -283,7 +323,8 @@ the address of its own `xvredirect.ini`: there is nothing else to configure.
 | `cipher_key` | `""` | debugging: one AES-128 key (32 hex digits) for every Hall session, to read captures. Empty (default): each player gets a random key of its own each time it enters a Hall |
 | `lobbies` | 5 Halls of 50 players | Halls, filled one after the other in this order (see below) |
 | `news` | welcome message | news shown in game (bulletin board of the Hall, "Events") |
-| `rt_push_interval_ms` | 100 | server-side push of Hall positions (0 = off) |
+| `rt_push_interval_ms` | 0 | server-side push of Hall positions: the shortest time, in milliseconds, between two unasked answers to a game (0 = off, see "Halls") |
+| `rt_max_moving_avatars` | 25 | moving avatars one answer of the positions server carries at most (0 = no limit, see "Halls") |
 | `require_steam_ticket` | true | only accept players whose Steam ticket proves they own the game |
 | `max_connections_per_ip` | 32 | connections per address on each Hall server (one per game; players behind the same address translation share an address, and so do all the addresses of one IPv6 /64 network) |
 | `data_file` | `xvserver-data.json` | saved state (see "Stored data" below) |
@@ -331,11 +372,26 @@ frees up in an earlier Hall it is filled first again. A place is reserved as
 soon as a game enters a Hall, so players arriving at the same time cannot
 overfill it.
 
-Each player in a Hall receives the positions of the others about 10 times per
-second: the upload bandwidth needed grows with the square of the number of
-players in a Hall (about 7 to 10 Mbit/s for a full Hall of 50). On a slow
-connection, lower `maxUser` or raise `rt_push_interval_ms` (0 = the original
-behaviour, about half the traffic).
+Five times per second each game sends the position of its avatar and gets an
+answer about the others. A game keeps the avatars it was given, so the answer
+only carries news: the avatars of its area of the Hall that moved, at most
+`rt_max_moving_avatars` of them (25), plus now and then a reminder of those
+that stand still, without which the game would remove them. When more avatars
+move at once than an answer carries, they take turns, the ones that waited
+the longest first: each one is updated less often, none disappears.
+
+The upload bandwidth of the server, measured with simulated players:
+
+| Full Hall of | nobody moves | one player in five moves | everybody moves |
+|---|---|---|---|
+| 50 players | 0.4 Mbit/s | 1.0 Mbit/s | 1.7 Mbit/s |
+| 100 players | 1.3 Mbit/s | 3.6 Mbit/s | 3.5 Mbit/s |
+
+A player receives about 40 kbit/s at most. With `rt_push_interval_ms` above 0 the
+server also sends a game its news as soon as another player moves, without
+waiting for its next position, at most once per interval: 100 gives up to ten
+answers per second, removes up to 200 ms of lag on the avatars of the others,
+and takes about a third more bandwidth.
 
 ### Online events
 
@@ -450,13 +506,17 @@ through this server.
 
 ## Netcode improvements (server side only)
 
-- **Position push**: the game sends its position every 200 ms and originally
-  only received the other players' positions in the answer. The server now
-  forwards new positions to the other players as soon as they arrive (at most
-  10 times per second per player), which removes up to ~200 ms of lag on
+- **Positions as news**: an answer of the positions server only carries the
+  avatars that changed, and reminds the others before the game removes them
+  (see "Halls"): a full Hall of 100 players takes 1.3 to 4 Mbit/s of upload
+  instead of 26.
+- **Position push** (off by default, `rt_push_interval_ms`): the game sends
+  its position every 200 ms and only receives the other players' positions
+  in the answer. With the push, the server forwards new positions to the
+  other players as soon as they arrive, which removes up to ~200 ms of lag on
   remote avatars.
 - No Nagle delay on the TCP sessions.
-- Above 100 players in a Hall, the closest ones are sent first.
+- Above 100 players in an area of a Hall, a game gets the closest ones.
 
 ## Status
 
@@ -481,7 +541,8 @@ Verified with the real game (Linux, Proton):
 The administration page was checked in a browser (log-in, Halls, auto
 patrol, announcements, system gifts sent and withdrawn).
 
-Covered by automated tests only: position push, sequential Hall
+Covered by automated tests only: positions sent as news (with more than two
+players, several areas, a crowd), position push, sequential Hall
 filling, the refused log-ins (Steam ticket, Hall token), and the protections
 of the "Security and privacy" section (one place for
 each character, silent connections, favourites of players met only, limits

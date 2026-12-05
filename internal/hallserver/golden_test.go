@@ -629,9 +629,9 @@ func TestGoldenCrowd(t *testing.T) {
 	o.send(0x0000, entry(1000, cx, 0x01000000, cz, 0))
 	w.quiet = true
 	o.expect(1)
-	o.send(0x0000, entry(1000, cx, 0x01000000, cz, 0))
-	o.expect(1)
 	w.quiet = false
+	o.move(cx, 0x01000000, cz, 0)
+	w.step("the next answer only reminds some of them")
 	o.move(cx, 0x01000000, cz, 0)
 	w.drain()
 	w.check()
