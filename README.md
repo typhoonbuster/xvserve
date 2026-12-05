@@ -91,7 +91,17 @@ work with or without this server.
 
 ## Quick start
 
-### 1. Build
+### 1. Download or build
+
+Each [release](../../releases) holds the server and xvredirect, built:
+
+- `xvserver-linux-amd64.tar.gz`, `xvserver-windows-amd64.zip`: the server
+  and its launcher;
+- `xvredirect.zip`: xvredirect for the players, `dinput8.dll` and its
+  settings `xvredirect.ini`, set to a server on `127.0.0.1`: write the
+  address of yours in that file before you hand it out.
+
+Or build them from the sources:
 
 ```bash
 ./scripts/build.sh -host 203.0.113.10
@@ -125,10 +135,10 @@ below). None of them needs administrator rights.
 
 ### 3. Give xvredirect to every player
 
-Each player copies `dinput8.dll` and `xvredirect.ini` from `dist/client` into
-the game folder (`DB Xenoverse`, next to `DBXV.exe`). Deleting both files
-brings the game back to the official server; verifying the game files in
-Steam leaves them in place.
+Each player copies `dinput8.dll` and `xvredirect.ini` (from `xvredirect.zip`
+or `dist/client`) into the game folder (`DB Xenoverse`, next to
+`DBXV.exe`). Deleting both files brings the game back to the official
+server; verifying the game files in Steam leaves them in place.
 
 `host` in `xvredirect.ini` (a text file, players can edit it) is the address
 of the server: its IP address or DNS name.
@@ -167,9 +177,11 @@ poses, outfits, names, chat).
 ## Docker
 
 The server is also published as a container image,
-`ghcr.io/typhoonbuster/xvserve` (Linux, x86-64; the server program alone),
-rebuilt at each change of the `master` branch. It replaces steps 1 and 2 for
-the server; players still need xvredirect (step 3).
+`ghcr.io/typhoonbuster/xvserve` (Linux, x86-64; the server program alone).
+`:latest` is rebuilt at each change of the `master` branch, and each release
+is also published under its name (`:v1`), to stay on one version. It
+replaces steps 1 and 2 for the server; players still need xvredirect
+(step 3).
 
 With Docker and its Compose plugin, put this
 [`docker-compose.yml`](docker-compose.yml) in a folder of the server
@@ -606,5 +618,5 @@ Addresses in the game's code and other reverse-engineering notes are in
 | `internal/wire` | the codec between Go structs and the game's binary layouts |
 | `docs/PROTOCOL.md` | protocol notes |
 | `scripts/` | release build (server and xvredirect) and launchers |
-| `.github/workflows` | the same release build on GitHub, kept as artifacts of each run, and the container image |
+| `.github/workflows` | the same release build on GitHub, kept as artifacts of each run, and the container image; a tag `v*` publishes both as a release |
 | `Dockerfile`, `docker-compose.yml` | container image of the server, and an example to run it |
